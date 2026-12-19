@@ -32,6 +32,8 @@
     if (ms) { ms.textContent = m ? '🔇' : '🔊'; ms.classList.toggle('off', m); }
     const cs = document.getElementById('cr-mute');
     if (cs) { cs.textContent = m ? '🔇' : '🔊'; cs.classList.toggle('off', m); }
+    const pb = document.getElementById('pb-mute');
+    if (pb) { pb.textContent = m ? '🔇' : '🔊'; pb.classList.toggle('off', m); }
   }
   if (muteBtn) {
     muteBtn.addEventListener('click', () => {
@@ -107,7 +109,10 @@
     } catch (e) { return null; }
   }
 
-  function fmt(n) { return Number(n || 0).toLocaleString('ko-KR'); }
+  function fmt(n) {
+    if (typeof n === 'string' && n !== '' && isNaN(Number(n))) return n;
+    return Number(n || 0).toLocaleString('ko-KR');
+  }
 
   function cardFor(game) {
     const best = readBest(game);

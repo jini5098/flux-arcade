@@ -1,10 +1,10 @@
-# FLUX ARCADE · CHRONO ECHO × GRAVITY SLING × MIRROR BLADE × CHAIN REACTOR
+# FLUX ARCADE · CHRONO ECHO × GRAVITY SLING × MIRROR BLADE × CHAIN REACTOR × PULSE BEAT
 
-**설치형 PWA 아케이드 — 타이틀 01 CHRONO ECHO, 타이틀 02 GRAVITY SLING, 타이틀 03 MIRROR BLADE, 타이틀 04 CHAIN REACTOR**
+**설치형 PWA 아케이드 — 타이틀 01 CHRONO ECHO, 타이틀 02 GRAVITY SLING, 타이틀 03 MIRROR BLADE, 타이틀 04 CHAIN REACTOR, 타이틀 05 PULSE BEAT**
 
 - 라이브: https://jini5098.github.io/flux-arcade/
 - Android Chrome에서 **📲 앱 설치**로 홈 화면에 추가하면 오프라인에서도 실행됩니다.
-- 런처 카드 네 장(`TITLE 01 CHRONO ECHO`, `TITLE 02 GRAVITY SLING`, `TITLE 03 MIRROR BLADE`, `TITLE 04 CHAIN REACTOR`) — `SLOT 05`는 다음 타이틀 대기 슬롯.
+- 런처 카드 다섯 장(`TITLE 01 CHRONO ECHO`, `TITLE 02 GRAVITY SLING`, `TITLE 03 MIRROR BLADE`, `TITLE 04 CHAIN REACTOR`, `TITLE 05 PULSE BEAT`) — `SLOT 06`은 다음 타이틀 대기 슬롯.
 
 ## TITLE 01 — CHRONO ECHO (크로노 에코)
 
@@ -67,6 +67,20 @@
 - **기록** — `localStorage` `flux.best.chain-reactor`에 `{ score, maxChain, bestStage }` 저장 → 런처 카드 BEST SCORE · MAX CHAIN · BEST STAGE 반영(게임 모듈 `comboLabel`·`bestExtra`로 라벨 지정).
 - 조작: 모바일 화면 탭(SPARK 설치), PC 클릭 · `R` 재시도 · `M` 음소거 · `Esc` 아케이드로.
 
+## TITLE 05 — PULSE BEAT (펄스 비트)
+
+**네온 신스웨이브 4레인 리듬 액션 — 피하기 0%.** 외부 음원(mp3) 없이 **Web Audio API로 실시간 합성한 BGM**(킥·스네어·하이햇·베이스라인·네온 신스 멜로디)과 박자에 정확히 동기화된 노트가 4개 레인을 타고 히트 라인으로 떨어진다. 첫 탭/키 입력에서 AudioContext를 unlock한다.
+
+- **3곡 수록 (난이도별)**
+  - `NEON DAWN` — BPM 112 · EASY — 입문 리듬 (194노트 · 32마디, 4분·8분음표 중심)
+  - `CYBER RUSH` — BPM 128 · NORMAL — 8비트 + 더블 노트 (339노트 · 40마디)
+  - `HYPERDRIVE` — BPM 144 · HARD — 고속 16비트 · 피버 (563노트 · 44마디)
+- **조작** — 모바일: 화면 하단 크게 4분할된 레인 터치 패드(멀티터치, Pointer Events) · PC: `D` `F` `J` `K` 또는 방향키 `←` `↓` `↑` `→` · `M` 음소거 · `Esc` 아케이드로.
+- **판정 & 점수** — `PERFECT`(±45ms, 300점) / `GREAT`(±90ms, 180점) / `GOOD`(±135ms, 80점) / `MISS`(콤보 리셋). 실제 점수 = 기본점 × 배수, **10콤보마다 배수 UP**(최대 ×5), **30콤보 FEVER** — 화면 전체가 네온 마젠타로 물들고 레인 빔·칩이 빛난다.
+- **STAGE CLEAR 결과 카드** — 곡 완주 시 랭크 `S`(정확도 95%↑) / `A`(88%↑) / `B`(78%↑) / `C`, 정확도 %, `PERFECT`·`GREAT`·`GOOD`·`MISS` 카운트, `MAX COMBO`, `NEW BEST` 배지, **다시 도전 / 곡 선택 / 아케이드로** 버튼.
+- **기록** — `localStorage` `flux.best.pulse-beat`에 `{ score, maxCombo, bestRank }` 저장 → 런처 카드 `BEST SCORE` · `MAX COMBO` · `BEST RANK` 반영.
+- **음향** — Web Audio 합성 BGM(스케줄러가 16분음표 그리드를 0.22초 선행 예약), 판정 블립(PERFECT/GREAT/GOOD/MISS/FEVER), 곡 완주 팡파르, 🔊/🔇 토글(로컬 저장 `flux.muted` 공유).
+
 ## 구조 — 모듈형 아케이드
 
 ```
@@ -78,6 +92,7 @@ games/chrono-echo/         타이틀 01 모듈 (JS + CSS)
 games/gravity-sling/       타이틀 02 모듈 (JS + CSS)
 games/mirror-blade/        타이틀 03 모듈 (JS + CSS)
 games/chain-reactor/       타이틀 04 모듈 (JS + CSS)
+games/pulse-beat/          타이틀 05 모듈 (JS + CSS)
 manifest.webmanifest, sw.js, icons/
 ```
 
@@ -85,8 +100,8 @@ manifest.webmanifest, sw.js, icons/
 
 ## PWA
 
-- `manifest.webmanifest`: `name: "FLUX ARCADE · CHRONO ECHO × GRAVITY SLING × MIRROR BLADE × CHAIN REACTOR"`, `short_name: "FLUX ARCADE"`, `start_url/scope: "./"`, `display: "standalone"`, 192/512 PNG + maskable 아이콘, `?play=chrono-echo` / `?play=gravity-sling` / `?play=mirror-blade` / `?play=chain-reactor` 바로가기.
-- `sw.js`: 상대경로(`./`) 기준 프리캐시 `flux-arcade-v4`(네 타이틀 에셋 포함), 내비게이션은 network-first → 오프라인 폴백, 이전 캐시(`flux-arcade-v1`·`v2`·`v3`)는 activate에서 정리.
+- `manifest.webmanifest`: `name: "FLUX ARCADE · CHRONO ECHO × GRAVITY SLING × MIRROR BLADE × CHAIN REACTOR × PULSE BEAT"`, `short_name: "FLUX ARCADE"`, `start_url/scope: "./"`, `display: "standalone"`, 192/512 PNG + maskable 아이콘, `?play=chrono-echo` / `?play=gravity-sling` / `?play=mirror-blade` / `?play=chain-reactor` / `?play=pulse-beat` 바로가기.
+- `sw.js`: 상대경로(`./`) 기준 프리캐시 `flux-arcade-v5`(다섯 타이틀 에셋 포함), 내비게이션은 network-first → 오프라인 폴백, 이전 캐시(`flux-arcade-v1`·`v2`·`v3`·`v4`)는 activate에서 정리.
 - 상단 **📲 앱 설치** 버튼: `beforeinstallprompt` 기반, 미지원/이미 설치 시 안내 토스트.
 
 ## 로컬 실행
@@ -102,3 +117,4 @@ python3 -m http.server 8080
 - GRAVITY SLING: `hurt()`, `win()`, `boss()`, `wave(n)`, `charge(n)`, `core(x,y)`, `nova()`, `spawn(type)`, `bullets(n)`, `state()`
 - MIRROR BLADE: `hurt()`, `win()`, `boss()`, `wave(n)`, `dash(dx,dy)`, `dashTo(x,y)`, `spawn(type,x,y)`, `bullets(n,x,y,r)`, `cross()`, `tempest()`, `resetCd()`, `clearEnemies()`, `state()`
 - CHAIN REACTOR: `menu()`, `start(n)`, `next()`, `endless()`, `spark(x,y)`, `sparkAt(i,dx,dy)`, `simulate(x,y)`, `autoSpark()`, `win()`, `fail()`, `state()`
+- PULSE BEAT: `menu()`, `start(songId)`, `press(lane)`, `autoHit(on)`, `seek(sec)`, `finish(perfect)`(기본 true=남은 노트 전부 PERFECT 처리 후 완주, false=남은 노트 MISS로 완주), `songs()`, `state()`

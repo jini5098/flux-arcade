@@ -1,7 +1,7 @@
 {
-  "name": "FLUX ARCADE · CHRONO ECHO × GRAVITY SLING × MIRROR BLADE × CHAIN REACTOR",
+  "name": "FLUX ARCADE · CHRONO ECHO × GRAVITY SLING × MIRROR BLADE × CHAIN REACTOR × PULSE BEAT",
   "short_name": "FLUX ARCADE",
-  "description": "시간 분신 협동 액션 CHRONO ECHO, 적 탄막을 중력으로 역전하는 GRAVITY SLING, 스와이프 일섬과 거울 결계 절단의 MIRROR BLADE, 원탭 연쇄 폭파 퍼즐 CHAIN REACTOR — 설치형 PWA 아케이드.",
+  "description": "시간 분신 협동 액션 CHRONO ECHO, 적 탄막을 중력으로 역전하는 GRAVITY SLING, 스와이프 일섬과 거울 결계 절단의 MIRROR BLADE, 원탭 연쇄 폭파 퍼즐 CHAIN REACTOR, Web Audio 신스 BGM 4레인 리듬 액션 PULSE BEAT — 설치형 PWA 아케이드.",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./",
@@ -84,6 +84,19 @@
       "short_name": "CHAIN REACTOR",
       "description": "원탭 연쇄 폭파 퍼즐 바로 플레이",
       "url": "./?play=chain-reactor",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "▶ PLAY PULSE BEAT",
+      "short_name": "PULSE BEAT",
+      "description": "네온 신스웨이브 4레인 리듬 액션 바로 플레이",
+      "url": "./?play=pulse-beat",
       "icons": [
         {
           "src": "icons/icon-192.png",
