@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>FLUX ARCADE · CHRONO ECHO</title>
+  <meta name="description" content="FLUX ARCADE — 12초마다 과거의 내가 시간 분신 '에코'가 되어 함께 싸우는 시간 분신 협동 액션 CHRONO ECHO. 설치형 PWA 아케이드.">
+  <meta name="theme-color" content="#070714">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="FLUX ARCADE">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="games/chrono-echo/chrono-echo.css">
+</head>
+<body>
+  <div id="app">
+    <header id="topbar">
+      <div class="brand" aria-label="FLUX ARCADE">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="26" height="26"><path d="M18 2 6 18h8l-2 12L24 13h-8l2-11z" fill="#00e5ff"/></svg>
+        </span>
+        <span class="brand-name">FLUX<em>ARCADE</em></span>
+      </div>
+      <div class="top-actions">
+        <button id="btn-install" class="btn-install" type="button">📲 앱 설치</button>
+        <button id="btn-mute" class="btn-icon" type="button" aria-label="음소거 전환" title="음소거">🔊</button>
+      </div>
+    </header>
+
+    <main id="launcher">
+      <section class="hero">
+        <div class="hero-kicker">◆ NEON ARCADE OS · v1.0 ◆</div>
+        <h1 class="hero-title" aria-label="FLUX ARCADE">
+          <span class="ht-1">FLUX</span><span class="ht-2">ARCADE</span>
+        </h1>
+        <p class="hero-sub">시간을 되감아, 과거의 나와 함께 싸운다.</p>
+      </section>
+
+      <section id="game-list" class="game-list" aria-label="게임 목록"></section>
+
+      <section class="slots" aria-label="다음 타이틀 슬롯">
+        <div class="slot"><span class="slot-no">SLOT 02</span><span class="slot-t">다음 타이틀 합류 대기 중</span></div>
+        <div class="slot"><span class="slot-no">SLOT 03</span><span class="slot-t">games/ 모듈만 넣으면 바로 합류</span></div>
+      </section>
+
+      <footer class="foot">FLUX ARCADE · CHRONO ECHO · PWA READY · OFFLINE OK</footer>
+    </main>
+
+    <main id="stage" hidden></main>
+  </div>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/registry.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="games/chrono-echo/chrono-echo.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,182 @@
+/* FLUX ARCADE — Web Audio API synth SFX (no external audio files). */
+(function () {
+  'use strict';
+  const STORE_KEY = 'flux.muted';
+  let ctx = null;
+  let master = null;
+  let noiseBuf = null;
+  let muted = false;
+  try { muted = localStorage.getItem(STORE_KEY) === '1'; } catch (e) {}
+  const lastPlayed = {};
+
+  function ensure() {
+    if (ctx) return ctx;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try {
+      ctx = new AC();
+      master = ctx.createGain();
+      master.gain.value = muted ? 0 : 0.5;
+      master.connect(ctx.destination);
+      // 1s of white noise for percussive hits
+      noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+      const data = noiseBuf.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    } catch (e) { ctx = null; }
+    return ctx;
+  }
+
+  function unlock() {
+    const c = ensure();
+    if (c && c.state === 'suspended') { c.resume().catch(function () {}); }
+  }
+
+  function throttle(name, gap) {
+    const now = performance.now();
+    if (lastPlayed[name] && now - lastPlayed[name] < gap) return true;
+    lastPlayed[name] = now;
+    return false;
+  }
+
+  function tone(o) {
+    const c = ensure();
+    if (!c || muted || c.state !== 'running') return;
+    try {
+      const t0 = c.currentTime + (o.delay || 0);
+      const dur = o.dur || 0.12;
+      const osc = c.createOscillator();
+      const g = c.createGain();
+      osc.type = o.type || 'sine';
+      osc.frequency.setValueAtTime(o.freq || 440, t0);
+      if (o.to) osc.frequency.exponentialRampToValueAtTime(Math.max(20, o.to), t0 + dur);
+      const v = o.vol == null ? 0.2 : o.vol;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(v, t0 + Math.min(0.012, dur * 0.3));
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(g);
+      g.connect(master);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.02);
+    } catch (e) {}
+  }
+
+  function noise(o) {
+    const c = ensure();
+    if (!c || muted || c.state !== 'running' || !noiseBuf) return;
+    try {
+      const t0 = c.currentTime + (o.delay || 0);
+      const dur = o.dur || 0.1;
+      const src = c.createBufferSource();
+      src.buffer = noiseBuf;
+      src.loop = true;
+      const f = c.createBiquadFilter();
+      f.type = o.filter || 'bandpass';
+      f.frequency.setValueAtTime(o.freq || 1200, t0);
+      if (o.to) f.frequency.exponentialRampToValueAtTime(Math.max(40, o.to), t0 + dur);
+      f.Q.value = o.q == null ? 0.9 : o.q;
+      const g = c.createGain();
+      const v = o.vol == null ? 0.15 : o.vol;
+      g.gain.setValueAtTime(v, t0);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      src.connect(f); f.connect(g); g.connect(master);
+      src.start(t0);
+      src.stop(t0 + dur + 0.02);
+    } catch (e) {}
+  }
+
+  const Sfx = {
+    unlock: unlock,
+    get muted() { return muted; },
+    setMuted: function (m) {
+      muted = !!m;
+      try { localStorage.setItem(STORE_KEY, muted ? '1' : '0'); } catch (e) {}
+      if (master && ctx) {
+        try { master.gain.setTargetAtTime(muted ? 0 : 0.5, ctx.currentTime, 0.02); } catch (e) {}
+      }
+      if (!muted) unlock();
+    },
+    toggle: function () { Sfx.setMuted(!muted); return muted; },
+
+    ui: function () { tone({ freq: 880, to: 1320, type: 'triangle', dur: 0.07, vol: 0.12 }); },
+    shoot: function () {
+      if (throttle('shoot', 70)) return;
+      tone({ freq: 1180, to: 520, type: 'square', dur: 0.055, vol: 0.045 });
+      noise({ freq: 3200, dur: 0.03, vol: 0.025 });
+    },
+    echoShoot: function () {
+      if (throttle('echoShoot', 90)) return;
+      tone({ freq: 720, to: 380, type: 'triangle', dur: 0.075, vol: 0.04 });
+    },
+    hit: function () {
+      if (throttle('hit', 60)) return;
+      noise({ freq: 2400, dur: 0.035, vol: 0.05, filter: 'highpass' });
+    },
+    kill: function () {
+      if (throttle('kill', 45)) return;
+      noise({ freq: 1500, to: 240, dur: 0.18, vol: 0.12 });
+      tone({ freq: 260, to: 70, type: 'sawtooth', dur: 0.16, vol: 0.07 });
+    },
+    bossHit: function () {
+      if (throttle('bossHit', 80)) return;
+      tone({ freq: 140, to: 60, type: 'square', dur: 0.08, vol: 0.06 });
+    },
+    hurt: function () {
+      tone({ freq: 240, to: 70, type: 'sawtooth', dur: 0.28, vol: 0.16 });
+      noise({ freq: 700, to: 120, dur: 0.25, vol: 0.14, filter: 'lowpass' });
+    },
+    pulse: function () {
+      tone({ freq: 520, to: 70, type: 'sine', dur: 0.45, vol: 0.22 });
+      noise({ freq: 500, to: 4200, dur: 0.35, vol: 0.14, filter: 'bandpass', q: 0.7 });
+    },
+    overdrive: function () {
+      const notes = [220, 330, 440, 554, 660, 880];
+      notes.forEach(function (n, i) {
+        tone({ freq: n, to: n * 1.5, type: 'sawtooth', dur: 0.11, vol: 0.08, delay: i * 0.055 });
+      });
+      noise({ freq: 400, to: 5000, dur: 0.5, vol: 0.09, filter: 'bandpass' });
+    },
+    resonance: function () {
+      if (throttle('resonance', 160)) return;
+      tone({ freq: 1560, to: 2340, type: 'sine', dur: 0.12, vol: 0.06 });
+      tone({ freq: 2340, to: 3120, type: 'triangle', dur: 0.1, vol: 0.035, delay: 0.03 });
+    },
+    loopRewind: function () {
+      // tape rewind sweep
+      tone({ freq: 1400, to: 140, type: 'sawtooth', dur: 0.42, vol: 0.11 });
+      tone({ freq: 700, to: 90, type: 'square', dur: 0.42, vol: 0.055 });
+      noise({ freq: 5200, to: 300, dur: 0.44, vol: 0.1, filter: 'bandpass', q: 1.2 });
+      // sync chime
+      tone({ freq: 660, to: 990, type: 'sine', dur: 0.2, vol: 0.11, delay: 0.4 });
+      tone({ freq: 990, to: 1320, type: 'triangle', dur: 0.22, vol: 0.08, delay: 0.5 });
+    },
+    bossWarn: function () {
+      [0, 0.28, 0.56].forEach(function (d) {
+        tone({ freq: 110, to: 82, type: 'sawtooth', dur: 0.24, vol: 0.15, delay: d });
+        tone({ freq: 220, to: 164, type: 'square', dur: 0.2, vol: 0.06, delay: d });
+      });
+    },
+    gameover: function () {
+      [440, 349, 262, 196].forEach(function (n, i) {
+        tone({ freq: n, to: n * 0.72, type: 'triangle', dur: 0.36, vol: 0.16, delay: i * 0.16 });
+      });
+      noise({ freq: 300, to: 60, dur: 0.8, vol: 0.1, filter: 'lowpass', delay: 0.1 });
+    },
+    clear: function () {
+      [523, 659, 784, 1047, 1319, 1568].forEach(function (n, i) {
+        tone({ freq: n, to: n * 1.01, type: 'triangle', dur: 0.3, vol: 0.15, delay: i * 0.1 });
+        tone({ freq: n * 2, type: 'sine', dur: 0.2, vol: 0.05, delay: i * 0.1 });
+      });
+    },
+    install: function () {
+      [660, 880, 1175].forEach(function (n, i) {
+        tone({ freq: n, type: 'sine', dur: 0.16, vol: 0.1, delay: i * 0.07 });
+      });
+    }
+  };
+
+  window.FluxAudio = Sfx;
+  // Unlock audio on the first user gesture anywhere.
+  ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) {
+    window.addEventListener(ev, unlock, { passive: true });
+  });
+})();
