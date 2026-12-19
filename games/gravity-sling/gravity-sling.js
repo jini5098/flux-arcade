@@ -180,7 +180,7 @@
         player: { x: W / 2, y: H * 0.62, vx: 0, vy: 0, r: 13, hp: 100, maxHp: 100, iframes: 0, flash: 0, aim: -Math.PI / 2 },
         bullets: [], eBullets: [], enemies: [], particles: [], floaters: [], rings: [], stars: makeStars(W, H),
         cores: [], coreCd: 0, coreTotal: 0, coreAbsorbed: 0,
-        nova: 0, novaCount: 0, novaCleared: 0, novaHits: 0,
+        nova: 0, novaCount: 0, novaCleared: 0, novaHits: 0, novaFx: 0, novaAt: { x: W / 2, y: H / 2 },
         score: 0, combo: 0, comboTimer: 0, maxCombo: 0, kills: 0,
         conversions: 0, boostedShots: 0, shotsFired: 0,
         fireTimer: 0.2, spawnTimer: 0.3,
@@ -352,6 +352,7 @@
       }
       S.shake = Math.max(0, S.shake - dt * 34);
       S.flash = Math.max(0, S.flash - dt * 2.2);
+      S.novaFx = Math.max(0, S.novaFx - dt * 1.5);
       S.player.flash = Math.max(0, S.player.flash - dt * 3.5);
       if (!hintHidden && S.time > 5.5) { hintHidden = true; el.hint.classList.add('hide'); }
     }
@@ -617,8 +618,9 @@
       banner('💥 SUPERNOVA!', false, 1400);
       const c = S.cores.length ? S.cores[0] : { x: S.player.x, y: S.player.y };
       const R = Math.max(view.W, view.H) * 1.15;
-      ring('nova', c.x, c.y, 20, R, 0.75, GOLD);
-      ring('nova', c.x, c.y, 10, R * 0.82, 0.55, CYAN);
+      S.novaFx = 1; S.novaAt.x = c.x; S.novaAt.y = c.y;
+      ring('nova', c.x, c.y, 20, R, 0.95, GOLD);
+      ring('nova', c.x, c.y, 10, R * 0.82, 0.72, CYAN);
       ring('surge', c.x, c.y, 10, 280, 0.5, VIOLET);
       let cleared = 0;
       for (let i = S.eBullets.length - 1; i >= 0; i--) {
@@ -1633,6 +1635,21 @@
       if (S.player.flash > 0.02 && S.mode === 'playing') {
         c.fillStyle = 'rgba(255,60,110,' + (S.player.flash * 0.22).toFixed(3) + ')';
         c.fillRect(0, 0, W, H);
+      }
+      if (S.novaFx > 0.02) {
+        const a = S.novaFx;
+        const grow = Math.min(1, (1 - a) * 1.7 + 0.2);
+        const rr = Math.max(W, H) * 0.35 + Math.max(W, H) * 0.95 * grow;
+        const ng = c.createRadialGradient(S.novaAt.x, S.novaAt.y, 0, S.novaAt.x, S.novaAt.y, rr);
+        ng.addColorStop(0, 'rgba(255,255,255,' + (0.62 * a).toFixed(3) + ')');
+        ng.addColorStop(0.35, 'rgba(255,210,77,' + (0.42 * a).toFixed(3) + ')');
+        ng.addColorStop(0.75, 'rgba(0,229,255,' + (0.17 * a).toFixed(3) + ')');
+        ng.addColorStop(1, 'rgba(0,229,255,0)');
+        c.save();
+        c.globalCompositeOperation = 'lighter';
+        c.fillStyle = ng;
+        c.fillRect(0, 0, W, H);
+        c.restore();
       }
     }
 
