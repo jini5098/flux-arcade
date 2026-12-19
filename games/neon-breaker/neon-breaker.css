@@ -1,0 +1,84 @@
+.nb-screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 50% 18%, #1a123b 0%, #070814 78%);
+  color: #e9f2ff;
+  user-select: none;
+  overflow: hidden;
+}
+.nb-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(255, 78, 205, 0.22);
+  background: rgba(8, 10, 24, 0.88);
+}
+.nb-hud-l { display: flex; align-items: center; gap: 8px; }
+.nb-btn {
+  padding: 6px 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 78, 205, 0.34);
+  background: rgba(255, 78, 205, 0.1);
+  color: #ffe6f7;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.nb-btn:active { transform: scale(0.96); }
+.nb-btn.off { opacity: 0.55; }
+.nb-stats { display: flex; gap: 11px; align-items: center; font-size: 12px; }
+.nb-stat { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; }
+.nb-stat small { font-size: 9px; letter-spacing: 0.08em; color: #8da2c0; }
+.nb-stat b { font-size: 14px; color: #ff4ecd; }
+.nb-stat.gold b { color: #ffd166; }
+
+.nb-stage-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px 12px;
+}
+#nb-canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 78, 205, 0.32);
+  box-shadow: 0 0 28px rgba(255, 78, 205, 0.16);
+  touch-action: none;
+}
+
+.nb-overlay {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  transform: translate(-50%, -50%);
+  padding: 18px 24px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 78, 205, 0.55);
+  background: rgba(8, 10, 26, 0.94);
+  box-shadow: 0 0 36px rgba(255, 78, 205, 0.28);
+  text-align: center;
+  z-index: 10;
+  min-width: 240px;
+}
+.nb-overlay h3 { margin: 0 0 6px; font-size: 19px; color: #ff4ecd; }
+.nb-overlay p { margin: 0 0 14px; font-size: 13px; color: #c8d8f0; }
+.nb-cta {
+  padding: 10px 20px;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 240, 255, 0.5);
+  background: linear-gradient(135deg, rgba(255, 78, 205, 0.35), rgba(0, 240, 255, 0.28));
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.nb-hidden { display: none !important; }
