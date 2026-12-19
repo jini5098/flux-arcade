@@ -45,6 +45,19 @@
         <p class="hero-sub">시간을 되감고, 중력을 뒤집고, 거울을 베고, 연쇄를 터뜨리고, 네온 비트를 타고, 미로를 설계하라.</p>
       </section>
 
+      <section id="arcade-profile" class="arcade-profile" aria-label="아케이드 랭크와 트로피">
+        <button id="btn-trophy-toggle" class="ap-head" type="button" aria-expanded="false">
+          <div class="ap-rank-wrap">
+            <span class="ap-badge" id="ap-rank-badge">ROOKIE</span>
+            <span class="ap-total">TOTAL <b id="ap-total-score">0</b></span>
+          </div>
+          <div class="ap-trophy-count">🏆 <b id="ap-trophy-num">0</b> / 12 <span class="ap-chev" aria-hidden="true">▾</span></div>
+        </button>
+        <div id="ap-drawer" class="ap-drawer" hidden>
+          <div id="ap-trophies" class="ap-trophies"></div>
+        </div>
+      </section>
+
       <div id="launcher-bar" class="launcher-bar" role="toolbar" aria-label="게임 필터 및 랜덤 실행">
         <div class="filter-chips">
           <button class="filter-chip active" type="button" data-filter="all">전체 6</button>

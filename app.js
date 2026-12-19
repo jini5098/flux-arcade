@@ -174,8 +174,51 @@
     games.forEach((g) => list.appendChild(cardFor(g)));
   }
 
+  function readKey(k) {
+    try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : {}; } catch (e) { return {}; }
+  }
+
+  function renderProfile() {
+    const ce = readKey('flux.best.chrono-echo');
+    const gs = readKey('flux.best.gravity-sling');
+    const mb = readKey('flux.best.mirror-blade');
+    const cr = readKey('flux.best.chain-reactor');
+    const pb = readKey('flux.best.pulse-beat');
+    const ra = readKey('flux.best.route-architect');
+    const scores = [ce.score || 0, gs.score || 0, mb.score || 0, cr.score || 0, pb.score || 0, ra.score || 0];
+    const total = scores.reduce((a, b) => a + Number(b || 0), 0);
+    const trophies = [
+      { ico: '🎮', name: '첫 발걸음', desc: '아무 게임이나 기록 세우기', ok: total > 0 },
+      { ico: '⏱️', name: '시간 지배자', desc: 'CHRONO ECHO 1,000점+', ok: (ce.score || 0) >= 1000 },
+      { ico: '⚡', name: '에코 레전드', desc: 'CHRONO ECHO 10,000점+', ok: (ce.score || 0) >= 10000 },
+      { ico: '🌀', name: '중력 역전사', desc: 'GRAVITY SLING 1,000점+', ok: (gs.score || 0) >= 1000 },
+      { ico: '⚔️', name: '거울 검객', desc: 'MIRROR BLADE 1,500점+', ok: (mb.score || 0) >= 1500 },
+      { ico: '💥', name: '연쇄 마스터', desc: 'CHAIN REACTOR STAGE 5+', ok: (cr.bestStage || 0) >= 5 },
+      { ico: '🌟', name: '폭파 그랜드마스터', desc: 'CHAIN REACTOR ALL CLEAR', ok: (cr.bestStage || 0) >= 15 },
+      { ico: '🎵', name: '네온 리드머', desc: 'PULSE BEAT 15콤보+', ok: (pb.maxCombo || pb.combo || 0) >= 15 },
+      { ico: '👑', name: '퍼펙트 비트', desc: 'PULSE BEAT S랭크 달성', ok: String(pb.bestRank || pb.rank || '').toUpperCase() === 'S' || String(pb.bestRank || pb.rank || '').toUpperCase() === 'SS' },
+      { ico: '🏰', name: '미로 설계자', desc: 'ROUTE ARCHITECT WAVE 5+', ok: (ra.maxWave || 0) >= 5 },
+      { ico: '🛡️', name: '넥서스 수호자', desc: 'ROUTE ARCHITECT WAVE 10+', ok: (ra.maxWave || 0) >= 10 },
+      { ico: '🏆', name: '올-라운드 에이스', desc: '6개 게임 모두 기록 보유', ok: scores.every((s) => Number(s) > 0) },
+    ];
+    const unlocked = trophies.filter((t) => t.ok).length;
+    const rank = unlocked >= 10 ? 'FLUX MASTER' : unlocked >= 6 ? 'NEON ACE' : unlocked >= 3 ? 'CHALLENGER' : 'ROOKIE';
+    const bEl = $('#ap-rank-badge'); if (bEl) bEl.textContent = rank;
+    const tEl = $('#ap-total-score'); if (tEl) tEl.textContent = fmt(total);
+    const nEl = $('#ap-trophy-num'); if (nEl) nEl.textContent = String(unlocked);
+    const box = $('#ap-trophies');
+    if (box) {
+      box.innerHTML = trophies.map((t) => `
+        <div class="ap-t${t.ok ? ' on' : ''}">
+          <span class="ap-t-ico">${t.ico}</span>
+          <div><div class="ap-t-name">${t.ok ? '✓ ' : ''}${t.name}</div><div class="ap-t-desc">${t.desc}</div></div>
+        </div>`).join('');
+    }
+  }
+
   FA.onReturn = function (gameId) {
     paintMute();
+    renderProfile();
     const list = $('#game-list');
     if (!list) return;
     const game = FA.games.find((g) => g.id === gameId);
@@ -220,6 +263,17 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     renderLauncher();
+    renderProfile();
+    const tBtn = $('#btn-trophy-toggle');
+    const drawer = $('#ap-drawer');
+    if (tBtn && drawer) {
+      tBtn.addEventListener('click', () => {
+        if (window.FluxAudio) window.FluxAudio.ui();
+        const open = drawer.hidden;
+        drawer.hidden = !open;
+        tBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    }
     document.querySelectorAll('.filter-chip').forEach((btn) => {
       btn.addEventListener('click', () => {
         if (window.FluxAudio) window.FluxAudio.ui();
