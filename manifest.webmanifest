@@ -1,7 +1,7 @@
 {
-  "name": "FLUX ARCADE · CHRONO ECHO × GRAVITY SLING",
+  "name": "FLUX ARCADE · CHRONO ECHO × GRAVITY SLING × MIRROR BLADE",
   "short_name": "FLUX ARCADE",
-  "description": "시간 분신 협동 액션 CHRONO ECHO, 그리고 적 탄막을 중력으로 역전하는 GRAVITY SLING — 설치형 PWA 아케이드.",
+  "description": "시간 분신 협동 액션 CHRONO ECHO, 적 탄막을 중력으로 역전하는 GRAVITY SLING, 스와이프 일섬과 거울 결계 절단의 MIRROR BLADE — 설치형 PWA 아케이드.",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./",
@@ -58,6 +58,19 @@
       "short_name": "GRAVITY SLING",
       "description": "중력 궤도 역습 액션 바로 플레이",
       "url": "./?play=gravity-sling",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "▶ PLAY MIRROR BLADE",
+      "short_name": "MIRROR BLADE",
+      "description": "스와이프 일섬 & 결계 절단 액션 바로 플레이",
+      "url": "./?play=mirror-blade",
       "icons": [
         {
           "src": "icons/icon-192.png",

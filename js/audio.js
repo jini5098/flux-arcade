@@ -210,6 +210,64 @@
     waveUp: function () {
       tone({ freq: 392, to: 523, type: 'triangle', dur: 0.16, vol: 0.1 });
       tone({ freq: 523, to: 659, type: 'triangle', dur: 0.2, vol: 0.09, delay: 0.12 });
+    },
+
+    /* ---- MIRROR BLADE (TITLE 03) SFX ---- */
+    bladeDash: function () {
+      // 스와이프 대시 — 빠르게 가르는 바람 소리
+      if (throttle('bladeDash', 70)) return;
+      noise({ freq: 5200, to: 900, dur: 0.16, vol: 0.14, filter: 'bandpass', q: 1.4 });
+      tone({ freq: 1320, to: 420, type: 'triangle', dur: 0.12, vol: 0.05 });
+    },
+    bladeSlash: function () {
+      // 칼 베기 — 짧고 날카로운 참격
+      if (throttle('bladeSlash', 45)) return;
+      noise({ freq: 2800, to: 500, dur: 0.13, vol: 0.13, filter: 'highpass' });
+      tone({ freq: 980, to: 220, type: 'sawtooth', dur: 0.11, vol: 0.065 });
+    },
+    parry: function () {
+      // 탄막 패리 팅! — 금속성 반사음
+      if (throttle('parry', 45)) return;
+      tone({ freq: 1568, to: 2093, type: 'triangle', dur: 0.16, vol: 0.12 });
+      tone({ freq: 3136, to: 4186, type: 'sine', dur: 0.22, vol: 0.085, delay: 0.01 });
+      tone({ freq: 784, type: 'square', dur: 0.05, vol: 0.05 });
+      noise({ freq: 6200, dur: 0.06, vol: 0.07, filter: 'highpass' });
+    },
+    mirrorBreak: function () {
+      // 방패에 막힘 — 둔탁한 경쇠
+      if (throttle('mirrorBreak', 90)) return;
+      tone({ freq: 420, to: 300, type: 'square', dur: 0.09, vol: 0.07 });
+      noise({ freq: 1800, dur: 0.06, vol: 0.05 });
+    },
+    sealBreak: function () {
+      // 거울 결계 절단 콰앙 — 저음 폭발 + 반짝이는 화음 + 유리 파열
+      tone({ freq: 110, to: 38, type: 'sine', dur: 0.9, vol: 0.3 });
+      tone({ freq: 440, to: 1760, type: 'triangle', dur: 0.4, vol: 0.1 });
+      [1047, 1319, 1568, 2093].forEach(function (n, i) {
+        tone({ freq: n, to: n * 1.25, type: 'triangle', dur: 0.24, vol: 0.07, delay: 0.04 + i * 0.05 });
+      });
+      noise({ freq: 600, to: 6000, dur: 0.6, vol: 0.16, filter: 'bandpass', q: 0.8 });
+      noise({ freq: 4200, to: 120, dur: 0.8, vol: 0.18, filter: 'lowpass' });
+    },
+    shadowCross: function () {
+      // 섀도우 크로스 — 십자 참격
+      tone({ freq: 180, to: 60, type: 'sawtooth', dur: 0.35, vol: 0.16 });
+      noise({ freq: 800, to: 7000, dur: 0.32, vol: 0.16, filter: 'bandpass', q: 1.1 });
+      noise({ freq: 5000, to: 300, dur: 0.3, vol: 0.12, filter: 'highpass' });
+      tone({ freq: 990, to: 1980, type: 'triangle', dur: 0.22, vol: 0.08, delay: 0.05 });
+    },
+    mirrorTempest: function () {
+      // 미러 템페스트 — 연속 회전 난무
+      [0, 0.09, 0.18, 0.27].forEach(function (d) {
+        tone({ freq: 660 + d * 2200, to: 1320 + d * 2400, type: 'triangle', dur: 0.14, vol: 0.08, delay: d });
+        noise({ freq: 3600, to: 800, dur: 0.16, vol: 0.08, filter: 'bandpass', q: 1.2, delay: d });
+      });
+      tone({ freq: 196, to: 523, type: 'sine', dur: 0.5, vol: 0.12 });
+    },
+    tempestHit: function () {
+      if (throttle('tempestHit', 60)) return;
+      noise({ freq: 4200, to: 900, dur: 0.1, vol: 0.09, filter: 'bandpass', q: 1.3 });
+      tone({ freq: 1480, to: 740, type: 'triangle', dur: 0.08, vol: 0.05 });
     }
   };
 

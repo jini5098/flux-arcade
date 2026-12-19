@@ -1,10 +1,10 @@
-# FLUX ARCADE · CHRONO ECHO × GRAVITY SLING
+# FLUX ARCADE · CHRONO ECHO × GRAVITY SLING × MIRROR BLADE
 
-**설치형 PWA 아케이드 — 타이틀 01 CHRONO ECHO, 타이틀 02 GRAVITY SLING**
+**설치형 PWA 아케이드 — 타이틀 01 CHRONO ECHO, 타이틀 02 GRAVITY SLING, 타이틀 03 MIRROR BLADE**
 
 - 라이브: https://jini5098.github.io/flux-arcade/
 - Android Chrome에서 **📲 앱 설치**로 홈 화면에 추가하면 오프라인에서도 실행됩니다.
-- 런처 카드 두 장(`TITLE 01 CHRONO ECHO`, `TITLE 02 GRAVITY SLING`) — `SLOT 03`은 다음 타이틀 대기 슬롯.
+- 런처 카드 세 장(`TITLE 01 CHRONO ECHO`, `TITLE 02 GRAVITY SLING`, `TITLE 03 MIRROR BLADE`) — `SLOT 04`는 다음 타이틀 대기 슬롯.
 
 ## TITLE 01 — CHRONO ECHO (크로노 에코)
 
@@ -40,6 +40,18 @@
 - Web Audio API 합성 효과음(중력 코어 전개·중력 윙윙·역전 CONVERT·초신성 폭발·초신성 준비·웨이브·사격·타격·격파·보스 경고·게임오버·클리어), 🔊/🔇 토글(로컬 저장).
 - 최고 점수·최고 콤보·최대 역전 수 `localStorage`(`flux.best.gravity-sling`), 런처 카드에 BEST SCORE 반영.
 
+## TITLE 03 — MIRROR BLADE (미러 블레이드)
+
+**스와이프 일섬 & 결계 절단 액션.** 화면을 쓱 그으면 그 방향·길이로 순간 대시하며 검기 궤적이 경로상의 적을 베어 넘긴다.
+
+- **스와이프 대시 슬래시** — 모바일: 화면을 쓱 그으면 그 방향·길이(최소 66 ~ 최대 250px)로 대시. PC: 마우스 드래그, 또는 방향키/WASD로 조준 + `Space`(또는 클릭) 대시. 대시 중 무적 + 경로상 적 베기(웨이브마다 위력 상승).
+- **탄막 베기 (PARRY SLASH)** — 대시 중 적 탄환에 부딪히면 피격 대신 **황금 검기로 되받아쳐** 가장 가까운 적에게 반사(파리 수 비례 콤보·점수).
+- **거울 결계 절단 (MIRROR SEAL)** — 대시할 때마다 바닥에 빛나는 거울 선분이 남는다(최근 5개, 11초 유지). 선분들이 서로 교차해 **닫힌 도형(삼각형/사각형 등)**을 만들면 그 안의 모든 적을 **한 번에 일섬 처형** + 도형 변 수·처형 수 비례 대량 점수·콤보, 보스에게도 막대한 피해.
+- **스킬** — `⚡ 섀도우 크로스`(쿨 9초, 십자·대각 전방위 참격 + 주변 탄막 패리) / `💠 미러 템페스트`(쿨 15초, 3초간 무적 난무 — 적들 사이를 순간 참격하며 탄막 패리).
+- **웨이브 & 보스** — WAVE 1 돌진형(차저) → WAVE 2 탄막형(거너) → WAVE 3 방패형(실드너, 전방 가드 — 뒤·패리·결계·스킬로 파훼) → WAVE 4 혼성 부대. WAVE 5 보스 **PRISM SAMURAI** (방사 탄막·조준 탄·스파이럴·IAI 돌진·소환, 3페이즈) 격파 시 **STAGE CLEAR!** → **♾ 계속 도전(ENDLESS)**.
+- **손맛·기록** — `js/audio.js` Web Audio 합성음(대시·칼 베기·**패리 팅!**·결계 콰앙·섀도우 크로스·미러 템페스트·보스·클리어), `localStorage` `flux.best.mirror-blade`에 `{ score, combo, seals, parries }` 저장 → 런처 카드 BEST SCORE·MAX COMBO·MAX SEAL 반영.
+- 조작: 모바일 스와이프 + 스킬 버튼, PC 마우스 드래그/클릭 · 방향키+`Space` · `Q` 섀도우 크로스 · `E` 미러 템페스트 · `Esc` 나가기.
+
 ## 구조 — 모듈형 아케이드
 
 ```
@@ -49,6 +61,7 @@ js/registry.js             게임 레지스트리 (FluxArcade.register / launch)
 js/audio.js                Web Audio API 합성 효과음
 games/chrono-echo/         타이틀 01 모듈 (JS + CSS)
 games/gravity-sling/       타이틀 02 모듈 (JS + CSS)
+games/mirror-blade/        타이틀 03 모듈 (JS + CSS)
 manifest.webmanifest, sw.js, icons/
 ```
 
@@ -56,8 +69,8 @@ manifest.webmanifest, sw.js, icons/
 
 ## PWA
 
-- `manifest.webmanifest`: `name: "FLUX ARCADE · CHRONO ECHO × GRAVITY SLING"`, `short_name: "FLUX ARCADE"`, `start_url/scope: "./"`, `display: "standalone"`, 192/512 PNG + maskable 아이콘, `?play=chrono-echo` / `?play=gravity-sling` 바로가기.
-- `sw.js`: 상대경로(`./`) 기준 프리캐시 `flux-arcade-v2`(두 타이틀 에셋 포함), 내비게이션은 network-first → 오프라인 폴백, 이전 캐시(`flux-arcade-v1`)는 activate에서 정리.
+- `manifest.webmanifest`: `name: "FLUX ARCADE · CHRONO ECHO × GRAVITY SLING × MIRROR BLADE"`, `short_name: "FLUX ARCADE"`, `start_url/scope: "./"`, `display: "standalone"`, 192/512 PNG + maskable 아이콘, `?play=chrono-echo` / `?play=gravity-sling` / `?play=mirror-blade` 바로가기.
+- `sw.js`: 상대경로(`./`) 기준 프리캐시 `flux-arcade-v3`(세 타이틀 에셋 포함), 내비게이션은 network-first → 오프라인 폴백, 이전 캐시(`flux-arcade-v1`·`v2`)는 activate에서 정리.
 - 상단 **📲 앱 설치** 버튼: `beforeinstallprompt` 기반, 미지원/이미 설치 시 안내 토스트.
 
 ## 로컬 실행
@@ -71,3 +84,4 @@ python3 -m http.server 8080
 
 - CHRONO ECHO: `hurt()`, `win()`, `boss()`, `echoCount()`
 - GRAVITY SLING: `hurt()`, `win()`, `boss()`, `wave(n)`, `charge(n)`, `core(x,y)`, `nova()`, `spawn(type)`, `bullets(n)`, `state()`
+- MIRROR BLADE: `hurt()`, `win()`, `boss()`, `wave(n)`, `dash(dx,dy)`, `dashTo(x,y)`, `spawn(type,x,y)`, `bullets(n,x,y,r)`, `cross()`, `tempest()`, `resetCd()`, `clearEnemies()`, `state()`
