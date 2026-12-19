@@ -157,6 +157,27 @@
 .cr-banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 .cr-banner.warn { border-color: rgba(255, 91, 214, 0.8); box-shadow: 0 0 24px rgba(255, 91, 214, 0.45); }
 
+/* ---- STAGE 1 입문 가이드 (상단 1줄) ---- */
+.cr-guide {
+  position: absolute; left: 50%;
+  top: calc(170px + env(safe-area-inset-top, 0px));
+  transform: translateX(-50%);
+  z-index: 7; pointer-events: none;
+  padding: 7px 14px; border-radius: 999px;
+  font-size: clamp(12.5px, 3.7vw, 16px); font-weight: 900; letter-spacing: 0.01em;
+  color: #ffffff; text-align: center; white-space: nowrap; max-width: 94vw;
+  background: linear-gradient(90deg, rgba(0, 229, 255, 0.28), rgba(255, 228, 92, 0.22));
+  border: 1.5px solid rgba(255, 228, 92, 0.85);
+  box-shadow: 0 0 20px rgba(255, 228, 92, 0.38), 0 0 30px rgba(0, 229, 255, 0.28);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+  animation: crGuidePulse 1.4s ease-in-out infinite;
+}
+.cr-guide b { color: #ffe45c; font-weight: 900; }
+.cr-guide[hidden] { display: none; }
+@keyframes crGuidePulse {
+  50% { box-shadow: 0 0 28px rgba(255, 228, 92, 0.62), 0 0 38px rgba(0, 229, 255, 0.42); }
+}
+
 /* ---- hint & legend ---- */
 .cr-hint {
   position: absolute; left: 50%; bottom: calc(40px + env(safe-area-inset-bottom, 0px));
@@ -303,10 +324,11 @@
   .cr-btn { padding: 7px 8px; font-size: 10px; }
   .cr-legend { font-size: 8.5px; gap: 7px; }
   .cr-hint { font-size: 10px; padding: 5px 9px; }
+  .cr-guide { font-size: 12px; padding: 6px 10px; top: calc(168px + env(safe-area-inset-top, 0px)); }
   .cr-card { padding: 15px 12px 13px; }
   .cr-stats b { font-size: 15.5px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cr-card, .cr-newbest, .cr-overlay { animation: none; }
+  .cr-card, .cr-newbest, .cr-overlay, .cr-guide { animation: none; }
 }

@@ -1,8 +1,11 @@
 /* ============================================================================
  * FLUX ARCADE · TITLE 04 — CHAIN REACTOR (체인 리액터)
  * 원탭 연쇄 폭파 퍼즐 — 피하기 0%.
- * 화면에 배치된 에너지 코어들 사이를 탭해 SPARK(기폭점)를 심으면
- * 연쇄 폭발이 퍼지며 닿은 코어들이 팡! 팡! 팡! 차례로 터진다.
+ * 화면에 배치된 에너지 코어들 사이를 누르고 끌어 SPARK(기폭점) 폭발 범위를 맞춘 뒤
+ * 떼면 그 자리에 기폭 — 연쇄 폭발이 퍼지며 닿은 코어들이 팡! 팡! 팡! 차례로 터진다.
+ *  - 조준 미리보기 : 손가락/커서 위치에 SPARK 폭발 반경 점선 원 + 첫 폭발에 닿는 코어 밝게 하이라이트
+ *  - STAGE 1 입문 : 상단 1줄 가이드 + 추천 기폭 지점 반짝이는 튜토리얼 링 (첫 기폭 시 사라짐)
+ *  - STAGE 1~3 완화 : 기폭 2회 · 코어 반경 23px · SPARK 66px · 폭발 반경 ×1.12 (STAGE 4~15는 기존 퍼즐 손맛 유지)
  *  - 🔵 플라즈마 코어 : 기본 원형 폭발
  *  - ⚡ 빔 코어      : 가로·세로 레이저로 멀리 있는 코어까지 연쇄 점화
  *  - 🧲 인력 코어    : 0.4초 동안 주변 코어를 흡인한 뒤 크게 폭발
@@ -24,6 +27,12 @@
   const CORE_R = 19;
   const ENDLESS_CORES = 20;
   const ENDLESS_SPARKS = 4;
+  /* STAGE 1~3 입문 구간 완화 — 기폭 2회 + 큼직한 코어·폭발 반경으로 첫 연쇄 쾌감을 바로 느끼게 */
+  const EARLY_STAGE = 3;
+  const EARLY_CORE_R = 23;
+  const EARLY_SPARK_R = 66;
+  const EARLY_BLAST_SCALE = 1.12;
+  const AIM_CANCEL_PAD = 26;      // 필드 테두리 바깥 이만큼까지는 조준 허용, 그 밖에서 떼면 취소
 
   const TYPES = {
     plasma: { key: 'plasma', name: '플라즈마', color: '#3da5ff', glow: '#9fd6ff', blast: 72, fuse: 0.14 },
@@ -34,9 +43,9 @@
 
   /* 스테이지 1~15 — 목표 연쇄 비율(%) · 기폭 횟수 · 코어 배치 · 특수 코어 조합 */
   const STAGE_DEFS = [
-    { goal: 55, sparks: 1, cols: 4, rows: 3, n: 9,  space: 64, mix: { plasma: 9 } },
-    { goal: 60, sparks: 1, cols: 4, rows: 3, n: 11, space: 76, mix: { plasma: 8, beam: 3 } },
-    { goal: 65, sparks: 1, cols: 4, rows: 4, n: 12, space: 76, mix: { plasma: 8, beam: 4 } },
+    { goal: 55, sparks: 2, cols: 4, rows: 3, n: 9,  space: 64, mix: { plasma: 9 } },
+    { goal: 60, sparks: 2, cols: 4, rows: 3, n: 11, space: 76, mix: { plasma: 8, beam: 3 } },
+    { goal: 65, sparks: 2, cols: 4, rows: 4, n: 12, space: 76, mix: { plasma: 8, beam: 4 } },
     { goal: 68, sparks: 1, cols: 4, rows: 4, n: 12, space: 84, mix: { plasma: 9, beam: 2, magnet: 1 } },
     { goal: 70, sparks: 1, cols: 4, rows: 4, n: 14, space: 79, mix: { plasma: 8, beam: 3, magnet: 3 } },
     { goal: 72, sparks: 1, cols: 4, rows: 4, n: 14, space: 80, mix: { plasma: 9, beam: 3, magnet: 1, amp: 1 } },
@@ -133,7 +142,8 @@
       <span class="cr-chip left" id="cr-leftchip">남은 코어 0</span>
     </div>
     <div class="cr-banner" id="cr-banner" aria-live="polite"></div>
-    <div class="cr-hint" id="cr-hint">코어를 탭해 <b>SPARK</b> 기폭! 연쇄 폭발로 목표를 터뜨려라</div>
+    <div class="cr-guide" id="cr-guide" hidden>누르고 끌어서 <b>폭발 범위</b>를 맞춘 뒤 떼세요!</div>
+    <div class="cr-hint" id="cr-hint">누르고 끌어 조준 → 떼면 <b>SPARK</b> 기폭!</div>
     <div class="cr-legend" id="cr-legend" aria-hidden="true">
       <span style="--tc:#3da5ff"><i></i>플라즈마</span>
       <span style="--tc:#ffe45c"><i></i>빔</span>
@@ -161,7 +171,7 @@
       sparkdots: $('cr-sparkdots'), goallabel: $('cr-goallabel'), goaltext: $('cr-goaltext'),
       goalfill: $('cr-goalfill'), goalmark: $('cr-goalmark'),
       chainchip: $('cr-chainchip'), maxchip: $('cr-maxchip'), leftchip: $('cr-leftchip'),
-      banner: $('cr-banner'), hint: $('cr-hint'), legend: $('cr-legend'),
+      banner: $('cr-banner'), hint: $('cr-hint'), legend: $('cr-legend'), guide: $('cr-guide'),
       overlay: $('cr-overlay'), card: $('cr-card')
     };
 
@@ -176,7 +186,8 @@
     let coreSeq = 1;
     const hudCache = Object.create(null);
     const DEBUG = /[?&]debug=1/.test(location.search);
-    const hover = { x: 0, y: 0, on: false };
+    const hover = { x: 0, y: 0, on: false, type: 'mouse' };
+    const aim = { active: false, pid: null, x: 0, y: 0, inside: false, type: 'mouse' };
 
     /* ---------------- state ---------------- */
     function blankState() {
@@ -184,6 +195,8 @@
         mode: 'menu', overlay: 'menu', isEndless: false,
         stage: 1, goal: 0, total: 0, exploded: 0,
         sparksLeft: 0, sparksTotal: 0,
+        early: false, coreR: CORE_R, sparkR: SPARK_R, blastScale: 1,
+        tutorial: { active: false, x: 0, y: 0, nx: 0, ny: 0 },
         score: 0, stagePts: 0, maxChain: 0, stageMaxChain: 0, chain: 0,
         runExploded: 0, runSparks: 0,
         cores: [], rings: [], beams: [], particles: [], floaters: [], sparkFx: [],
@@ -230,6 +243,10 @@
           c.y = field.y + c.ny * field.h;
         }
       }
+      if (S && S.tutorial && S.tutorial.active) {
+        S.tutorial.x = field.x + S.tutorial.nx * field.w;
+        S.tutorial.y = field.y + S.tutorial.ny * field.h;
+      }
     }
 
     /* ---------------- input ---------------- */
@@ -237,19 +254,95 @@
       const r = canvas.getBoundingClientRect();
       return { x: e.clientX - r.left, y: e.clientY - r.top };
     }
+    function pointInField(x, y, pad) {
+      pad = pad || 0;
+      return x >= field.x - pad && x <= field.x + field.w + pad && y >= field.y - pad && y <= field.y + field.h + pad;
+    }
+    function previewPoint() {
+      if (aim.active) return { x: aim.x, y: aim.y, inside: aim.inside, source: 'aim' };
+      if (hover.on) {
+        const inside = pointInField(hover.x, hover.y, AIM_CANCEL_PAD);
+        if (!inside) return null;          // 마우스가 필드 밖에 있을 때는 미리보기 숨김
+        return { x: hover.x, y: hover.y, inside: true, source: 'hover' };
+      }
+      return null;
+    }
+    /* SPARK 폭발 반경 안에서 첫 폭발에 바로 닿는(점화되는) 유휴 코어 목록 — igniteInRadius 와 같은 판정식 */
+    function previewAt(pt) {
+      if (!pt || !S) return null;
+      const cp = clampToField(pt.x, pt.y);
+      const R = S.sparkR || SPARK_R;
+      const ids = [];
+      if (pt.inside) {
+        for (const c of S.cores) {
+          if (c.state !== 'idle') continue;
+          const dx = c.x - cp.x, dy = c.y - cp.y;
+          const rr = R + c.r * 0.45;
+          if (dx * dx + dy * dy <= rr * rr) ids.push(c.id);
+        }
+      }
+      return {
+        x: Math.round(cp.x), y: Math.round(cp.y), rawX: Math.round(pt.x), rawY: Math.round(pt.y),
+        inside: !!pt.inside, source: pt.source || '', count: ids.length, ids: ids
+      };
+    }
     function onPointerDown(e) {
       audioUnlock();
       if (!S || S.mode !== 'playing' || S.cascade || S.sparksLeft <= 0) return;
       if (typeof e.button === 'number' && e.button !== 0) return;
+      if (aim.active) return;                       // 멀티터치: 두 번째 손가락은 무시
       const p = pointerPos(e);
-      tryPlaceSpark(p.x, p.y);
+      // 누르는 순간 기폭하지 않고 "조준"을 시작 — 끌어서 위치를 잡고 떼는 순간 기폭
+      aim.active = true; aim.pid = e.pointerId; aim.type = e.pointerType || 'mouse';
+      aim.x = p.x; aim.y = p.y;
+      aim.inside = pointInField(p.x, p.y, AIM_CANCEL_PAD);
+      hover.x = p.x; hover.y = p.y; hover.type = aim.type; hover.on = true;
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
       e.preventDefault();
     }
     function onPointerMove(e) {
       const p = pointerPos(e);
-      hover.x = p.x; hover.y = p.y; hover.on = true;
+      hover.x = p.x; hover.y = p.y; hover.on = true; hover.type = e.pointerType || 'mouse';
+      if (aim.active && aim.pid === e.pointerId) {
+        aim.x = p.x; aim.y = p.y;
+        aim.inside = pointInField(p.x, p.y, AIM_CANCEL_PAD);
+      }
     }
-    function onPointerLeave() { hover.on = false; }
+    function onPointerUp(e) {
+      if (!aim.active || aim.pid !== e.pointerId) return;
+      const p = pointerPos(e);
+      const inside = pointInField(p.x, p.y, AIM_CANCEL_PAD);
+      const wasTouch = (e.pointerType || aim.type) !== 'mouse';
+      aim.active = false; aim.pid = null;
+      try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
+      if (wasTouch) hover.on = false;
+      if (S && S.mode === 'playing' && !S.cascade && S.sparksLeft > 0) {
+        if (inside) {
+          const cp = clampToField(p.x, p.y);
+          tryPlaceSpark(cp.x, cp.y);
+        } else {
+          banner('기폭 취소 — 범위 안에서 떼면 기폭!', false, 1100);
+          sfx('ui');
+        }
+      }
+      e.preventDefault();
+    }
+    function onPointerCancel(e) {
+      if (aim.active && aim.pid === e.pointerId) { aim.active = false; aim.pid = null; }
+      if ((e.pointerType || aim.type) !== 'mouse') hover.on = false;
+    }
+    function onPointerLeave(e) {
+      if (aim.active) {
+        if (e && typeof e.clientX === 'number') {
+          const p = pointerPos(e);
+          aim.x = p.x; aim.y = p.y;
+          aim.inside = pointInField(p.x, p.y, AIM_CANCEL_PAD);
+        }
+        return;
+      }
+      hover.on = false;
+    }
+    function onContextMenu(e) { e.preventDefault(); }
 
     function onKeyDown(e) {
       audioUnlock();
@@ -265,7 +358,9 @@
         if (window.FluxUI && window.FluxUI.paintMute) window.FluxUI.paintMute();
       }
     }
-    function onBlur() { hover.on = false; }
+    function onBlur() {
+      aim.active = false; aim.pid = null; hover.on = false;
+    }
 
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('blur', onBlur);
@@ -318,9 +413,9 @@
       return out;
     }
 
-    function makeCore(x, y, type) {
+    function makeCore(x, y, type, r) {
       return {
-        id: coreSeq++, type, x, y, r: CORE_R,
+        id: coreSeq++, type, x, y, r: r || CORE_R,
         state: 'idle', fuse: 0, fuseMax: TYPES[type].fuse,
         flash: 0, pop: 0, pulse: Math.random() * TAU,
         nx: (x - field.x) / field.w, ny: (y - field.y) / field.h
@@ -331,7 +426,7 @@
       c.ny = (c.y - field.y) / field.h;
     }
 
-    function buildStageCores(stageNo) {
+    function buildStageCores(stageNo, coreR) {
       const def = STAGE_DEFS[clamp(stageNo, 1, MAX_STAGE) - 1];
       const rnd = mulberry32(stageNo * 7919 + 4242);
       const pos = gridPositions(def.cols, def.rows, def.n, rnd, def.space);
@@ -342,7 +437,7 @@
         const j = Math.floor(rnd() * (i + 1));
         const tmp = bag[i]; bag[i] = bag[j]; bag[j] = tmp;
       }
-      return pos.map((p, i) => makeCore(p.x, p.y, bag[i] || 'plasma'));
+      return pos.map((p, i) => makeCore(p.x, p.y, bag[i] || 'plasma', coreR));
     }
 
     function pickEndlessType(rnd) {
@@ -383,12 +478,17 @@
       o = o || {};
       n = clamp(Math.floor(n || 1), 1, MAX_STAGE);
       const def = STAGE_DEFS[n - 1];
+      const early = n <= EARLY_STAGE;
       coreSeq = 1;
-      const cores = buildStageCores(n);
+      const cores = buildStageCores(n, early ? EARLY_CORE_R : CORE_R);
       if (!S) S = blankState();
       if (o.resetScore) { S.score = 0; S.maxChain = 0; }
       S.isEndless = false;
       S.stage = n;
+      S.early = early;
+      S.coreR = early ? EARLY_CORE_R : CORE_R;
+      S.sparkR = early ? EARLY_SPARK_R : SPARK_R;
+      S.blastScale = early ? EARLY_BLAST_SCALE : 1;
       S.goal = def.goal;
       S.sparksLeft = def.sparks; S.sparksTotal = def.sparks;
       S.total = cores.length; S.exploded = 0;
@@ -401,9 +501,21 @@
       S.mode = 'playing'; S.overlay = null;
       hideOverlay();
       hintHidden = false; el.hint.classList.remove('hide');
+      // STAGE 1 입문: 추천 기폭 지점에 반짝이는 튜토리얼 링 (첫 기폭 시 사라짐)
+      S.tutorial = { active: false, x: 0, y: 0, nx: 0, ny: 0 };
+      if (n === 1) {
+        const spot = findBestSpark();
+        if (spot) {
+          S.tutorial = {
+            active: true, x: spot.x, y: spot.y,
+            nx: (spot.x - field.x) / field.w, ny: (spot.y - field.y) / field.h
+          };
+        }
+      }
+      el.guide.hidden = !(n === 1);
       syncMuteBtn();
       audioUnlock();
-      banner('STAGE ' + pad2(n) + ' — 코어를 탭해 SPARK 기폭! 목표 ' + def.goal + '%', false, 2200);
+      banner('STAGE ' + pad2(n) + ' — 끌어서 떼면 기폭! 목표 ' + def.goal + '%', false, 2200);
       for (const k in hudCache) delete hudCache[k];
       updateHud();
     }
@@ -414,6 +526,9 @@
       if (!S) S = blankState();
       S.isEndless = true;
       S.stage = 0; S.goal = 0;
+      S.early = false; S.coreR = CORE_R; S.sparkR = SPARK_R; S.blastScale = 1;
+      S.tutorial = { active: false, x: 0, y: 0, nx: 0, ny: 0 };
+      el.guide.hidden = true;
       S.sparksLeft = ENDLESS_SPARKS; S.sparksTotal = ENDLESS_SPARKS;
       S.total = cores.length; S.exploded = 0;
       S.stagePts = 0; S.stageMaxChain = 0; S.chain = 0;
@@ -464,6 +579,8 @@
       S.lastSpark = { x: p.x, y: p.y };
       S.sparkFx.push({ x: p.x, y: p.y, t: 0, hit: false });
       S.shake = Math.max(S.shake, 4);
+      if (S.tutorial && S.tutorial.active) S.tutorial.active = false;
+      el.guide.hidden = true;
       hintHidden = true; el.hint.classList.add('hide');
       el.banner.classList.remove('show');
       sfx('chainSpark');
@@ -519,7 +636,7 @@
       floater(c.x, c.y - 24, '+' + fmt(pts), T.color, T.mult ? 17 : 14);
       if (S.chain >= 5 && S.chain % 5 === 0) floater(c.x, c.y - 46, 'CHAIN ×' + S.chain + '!', '#ffffff', 15);
 
-      const R = T.blast;
+      const R = T.blast * (S.blastScale || 1);
       S.rings.push({ x: c.x, y: c.y, r0: 10, maxR: R, life: 0, dur: 0.42, color: T.color, width: T.key === 'magnet' ? 6 : 4 });
       const n = T.key === 'magnet' ? 28 : T.key === 'amp' ? 22 : 14;
       for (let i = 0; i < n; i++) {
@@ -544,13 +661,14 @@
 
       if (T.key === 'beam') {
         S.beams.push({ x: c.x, y: c.y, life: 0, dur: 0.36, color: T.color });
-        igniteInRadius(c.x, c.y, T.blast);
+        igniteInRadius(c.x, c.y, R);
+        const lane = T.lane * (S.blastScale || 1);
         for (const o of S.cores) {
           if (o.state !== 'idle') continue;
-          if (Math.abs(o.y - c.y) <= T.lane || Math.abs(o.x - c.x) <= T.lane) igniteCore(o);
+          if (Math.abs(o.y - c.y) <= lane || Math.abs(o.x - c.x) <= lane) igniteCore(o);
         }
       } else {
-        igniteInRadius(c.x, c.y, T.blast);
+        igniteInRadius(c.x, c.y, R);
       }
     }
 
@@ -646,10 +764,12 @@
         if (c.state !== 'idle') continue;
         sim.push({ id: c.id, x: c.x, y: c.y, type: c.type, r: c.r, state: 'idle', fuse: 0 });
       }
+      const sparkR = S.sparkR || SPARK_R;
+      const blastScale = S.blastScale || 1;
       let exploded = 0;
       for (const c of sim) {
         const dx = c.x - x, dy = c.y - y;
-        const rr = SPARK_R + c.r * 0.45;
+        const rr = sparkR + c.r * 0.45;
         if (dx * dx + dy * dy <= rr * rr) { c.state = 'armed'; c.fuse = TYPES[c.type].fuse; }
       }
       const dt = 0.02;
@@ -675,13 +795,13 @@
           c.fuse -= dt;
           if (c.fuse <= 0) {
             c.state = 'gone'; exploded++;
-            const R = T.blast;
+            const R = T.blast * blastScale;
             for (const o of sim) {
               if (o.state !== 'idle') continue;
               const dx = o.x - c.x, dy = o.y - c.y;
               const rr = R + o.r * 0.45;
               let hit = dx * dx + dy * dy <= rr * rr;
-              if (!hit && T.key === 'beam' && (Math.abs(o.y - c.y) <= T.lane || Math.abs(o.x - c.x) <= T.lane)) hit = true;
+              if (!hit && T.key === 'beam' && (Math.abs(o.y - c.y) <= T.lane * blastScale || Math.abs(o.x - c.x) <= T.lane * blastScale)) hit = true;
               if (hit) { o.state = 'armed'; o.fuse = TYPES[o.type].fuse; }
             }
           }
@@ -695,16 +815,25 @@
       const cores = S.cores.filter((c) => c.state === 'idle');
       if (!cores.length) return null;
       let best = null;
+      const centX = field.x + field.w / 2, centY = field.y + field.h / 2;
       const tryPt = (x, y) => {
         const p = clampToField(x, y);
         const n = simulateChain(p.x, p.y);
-        if (!best || n > best.count) best = { x: p.x, y: p.y, count: n };
+        const direct = previewAt({ x: p.x, y: p.y, inside: true });
+        const dcount = direct ? direct.count : 0;
+        const dist = Math.hypot(p.x - centX, p.y - centY);
+        // 연쇄 수 우선 → 첫 폭발에 직접 닿는 코어 수 → 필드 중앙에 가까운 순
+        if (!best || n > best.count
+          || (n === best.count && dcount > best.direct)
+          || (n === best.count && dcount === best.direct && dist < best.dist)) {
+          best = { x: p.x, y: p.y, count: n, direct: dcount, dist: dist };
+        }
       };
       for (const c of cores) tryPt(c.x, c.y);
       for (let i = 0; i < cores.length; i++) {
         for (let j = i + 1; j < cores.length; j++) {
           const d = Math.hypot(cores[i].x - cores[j].x, cores[i].y - cores[j].y);
-          if (d <= SPARK_R * 2 + 18) tryPt((cores[i].x + cores[j].x) / 2, (cores[i].y + cores[j].y) / 2);
+          if (d <= (S.sparkR || SPARK_R) * 2 + 18) tryPt((cores[i].x + cores[j].x) / 2, (cores[i].y + cores[j].y) / 2);
         }
       }
       return best;
@@ -716,8 +845,9 @@
         sp.t += dt;
         if (!sp.hit && sp.t >= SPARK_FUSE) {
           sp.hit = true;
-          S.rings.push({ x: sp.x, y: sp.y, r0: 8, maxR: SPARK_R, life: 0, dur: 0.34, color: '#ffffff', width: 3 });
-          S.rings.push({ x: sp.x, y: sp.y, r0: 4, maxR: SPARK_R * 0.7, life: 0, dur: 0.26, color: '#7df9ff', width: 2 });
+          const SR = S.sparkR || SPARK_R;
+          S.rings.push({ x: sp.x, y: sp.y, r0: 8, maxR: SR, life: 0, dur: 0.34, color: '#ffffff', width: 3 });
+          S.rings.push({ x: sp.x, y: sp.y, r0: 4, maxR: SR * 0.7, life: 0, dur: 0.26, color: '#7df9ff', width: 2 });
           S.flash = Math.max(S.flash, 0.08);
           for (let i = 0; i < 10; i++) {
             const a = rand(0, TAU), s = rand(60, 210);
@@ -727,7 +857,7 @@
             });
           }
           S.cascadeT = 0;
-          igniteInRadius(sp.x, sp.y, SPARK_R);
+          igniteInRadius(sp.x, sp.y, SR);
         }
       }
       for (let i = S.sparkFx.length - 1; i >= 0; i--) {
@@ -834,6 +964,8 @@
       el.overlay.hidden = false;
       S.overlay = kind;
       el.hint.classList.add('hide');
+      el.guide.hidden = true;
+      aim.active = false; aim.pid = null;
       const best = loadBest();
       const bestLine = 'BEST <b>' + fmt(best.score) + '</b> · MAX CHAIN <b>×' + fmt(best.maxChain) +
         '</b> · BEST STAGE <b>' + (best.bestStage ? pad2(best.bestStage) : '—') + '</b>';
@@ -843,10 +975,10 @@
         S.mode = 'menu';
         const cont = best.bestStage > 0 && best.bestStage < MAX_STAGE ? best.bestStage + 1 : 0;
         html = `
-          <div class="cr-rkicker">TAP · CHAIN · BOOM</div>
+          <div class="cr-rkicker">DRAG · AIM · BOOM</div>
           <h2 class="cr-rtitle" id="cr-rtitle">CHAIN REACTOR</h2>
-          <div class="cr-rkr">체인 리액터 — 원탭 연쇄 폭파 퍼즐</div>
-          <p class="cr-rsub">코어 사이를 한 번 탭해 <b>SPARK</b>를 심으면 연쇄 폭발이 퍼진다! 기폭 횟수 안에 목표 비율 이상 터뜨려라. <b>피하기 0%</b> — 생각할 것은 100%.</p>
+          <div class="cr-rkr">체인 리액터 — 끌어서 조준, 떼면 기폭 퍼즐</div>
+          <p class="cr-rsub">화면을 <b>누르고 끌어</b> <b>SPARK</b> 폭발 범위를 맞춘 뒤 <b>떼면</b> 그 자리에 기폭! 범위 안의 코어가 밝게 빛난다. 기폭 횟수 안에 목표 비율 이상 터뜨려라. <b>피하기 0%</b> — 생각할 것은 100%.</p>
           <div class="cr-types">
             <div class="cr-type" style="--tc:#3da5ff"><i></i><b>플라즈마</b><span>기본 원형 폭발</span></div>
             <div class="cr-type" style="--tc:#ffe45c"><i></i><b>빔</b><span>가로·세로 레이저로 먼 코어 점화</span></div>
@@ -1219,25 +1351,183 @@
         c.strokeStyle = 'rgba(125,249,255,0.28)';
         c.lineWidth = 1.2;
         c.setLineDash([5, 7]);
-        c.beginPath(); c.arc(S.lastSpark.x, S.lastSpark.y, SPARK_R, 0, TAU); c.stroke();
+        c.beginPath(); c.arc(S.lastSpark.x, S.lastSpark.y, S.sparkR || SPARK_R, 0, TAU); c.stroke();
         c.restore();
       }
     }
 
-    function drawAim(c) {
-      if (!hover.on || S.mode !== 'playing' || S.cascade || S.sparksLeft <= 0) return;
-      c.save();
-      c.strokeStyle = 'rgba(125,249,255,0.55)';
-      c.lineWidth = 1.4;
-      c.setLineDash([6, 6]);
-      c.beginPath(); c.arc(hover.x, hover.y, SPARK_R, 0, TAU); c.stroke();
-      c.setLineDash([]);
+    function roundRectPath(c, x, y, w, h, r) {
       c.beginPath();
-      c.moveTo(hover.x - 9, hover.y); c.lineTo(hover.x + 9, hover.y);
-      c.moveTo(hover.x, hover.y - 9); c.lineTo(hover.x, hover.y + 9);
+      if (typeof c.roundRect === 'function') { c.roundRect(x, y, w, h, r); return; }
+      c.moveTo(x + r, y);
+      c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+      c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r);
+      c.closePath();
+    }
+
+    /* STAGE 1 입문 — 추천 기폭 지점에 은은하게 반짝이는 튜토리얼 링 (첫 기폭 시 사라짐) */
+    function drawTutorial(c) {
+      const tut = S.tutorial;
+      if (!tut || !tut.active || S.mode !== 'playing' || S.cascade || S.sparksLeft <= 0) return;
+      if (aim.active) return;                  // 조준 중에는 미리보기 원에 집중
+      const R = S.sparkR || SPARK_R;
+      const t = S.t;
+      const pulse = 0.5 + 0.5 * Math.sin(t * 4.2);
+      const a = 0.42 + 0.36 * pulse;
+      c.save();
+      c.globalCompositeOperation = 'lighter';
+      const g = c.createRadialGradient(tut.x, tut.y, R * 0.15, tut.x, tut.y, R * 1.15);
+      g.addColorStop(0, 'rgba(255,228,92,' + (0.15 + 0.08 * pulse).toFixed(3) + ')');
+      g.addColorStop(0.7, 'rgba(0,229,255,' + (0.05 + 0.05 * pulse).toFixed(3) + ')');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = g;
+      c.beginPath(); c.arc(tut.x, tut.y, R * 1.15, 0, TAU); c.fill();
+      // 바깥 회전 점선 링
+      c.strokeStyle = 'rgba(255,228,92,' + a.toFixed(3) + ')';
+      c.shadowColor = '#ffe45c'; c.shadowBlur = 14;
+      c.lineWidth = 2.4;
+      c.setLineDash([10, 8]);
+      c.lineDashOffset = -t * 42;
+      c.beginPath(); c.arc(tut.x, tut.y, R + 8 + pulse * 3, 0, TAU); c.stroke();
+      // 안쪽 반짝 링
+      c.shadowColor = '#00e5ff';
+      c.strokeStyle = 'rgba(125,249,255,' + (a * 0.9).toFixed(3) + ')';
+      c.lineWidth = 1.5;
+      c.setLineDash([4, 10]);
+      c.lineDashOffset = t * 30;
+      c.beginPath(); c.arc(tut.x, tut.y, R + 2, 0, TAU); c.stroke();
+      c.setLineDash([]);
+      c.shadowBlur = 0;
+      // 반짝이는 스파클
+      for (let i = 0; i < 6; i++) {
+        const ang = t * 0.9 + i * (TAU / 6);
+        const rr = R + 8 + Math.sin(t * 3 + i) * 4;
+        const sx = tut.x + Math.cos(ang) * rr, sy = tut.y + Math.sin(ang) * rr;
+        c.fillStyle = 'rgba(255,255,255,' + (0.3 + 0.45 * Math.abs(Math.sin(t * 5 + i * 1.7))).toFixed(3) + ')';
+        c.beginPath(); c.arc(sx, sy, Math.max(0.6, 1.8 + 1.1 * Math.sin(t * 6 + i)), 0, TAU); c.fill();
+      }
+      c.restore();
+
+      // "여기서 시작!" 라벨
+      c.save();
+      const label = '👆 여기서 누르고 끌어서 조준!';
+      c.font = '800 12px "Pretendard", system-ui, sans-serif';
+      c.textAlign = 'center';
+      const tw = c.measureText(label).width + 22;
+      const lx = clamp(tut.x, tw / 2 + 8, view.W - tw / 2 - 8);
+      let ly = tut.y - R - 22;
+      let above = true;
+      if (ly < field.y + 16) { ly = tut.y + R + 30; above = false; }
+      c.fillStyle = 'rgba(6, 9, 24, 0.86)';
+      c.strokeStyle = 'rgba(255,228,92,0.85)';
+      c.lineWidth = 1.2;
+      roundRectPath(c, lx - tw / 2, ly - 12, tw, 24, 12);
+      c.fill(); c.stroke();
+      c.fillStyle = '#fff3a3';
+      c.fillText(label, lx, ly + 4);
+      c.fillStyle = 'rgba(255,228,92,0.85)';
+      c.beginPath();
+      const dir = above ? 1 : -1;
+      c.moveTo(tut.x - 6, ly + dir * 12); c.lineTo(tut.x + 6, ly + dir * 12); c.lineTo(tut.x, ly + dir * 21);
+      c.closePath(); c.fill();
+      c.restore();
+    }
+
+    /* 손가락/커서 조준 미리보기 — SPARK 폭발 반경 점선 원 + 첫 폭발에 닿는 코어 밝게 하이라이트 */
+    function drawAim(c) {
+      if (!S || S.mode !== 'playing' || S.cascade || S.sparksLeft <= 0) return;
+      const pt = previewPoint();
+      if (!pt) return;
+      const R = S.sparkR || SPARK_R;
+      const pv = previewAt(pt);
+      const hitIds = new Set(pv ? pv.ids : []);
+      const canceled = !pt.inside;
+      const x = clamp(pt.x, 8, view.W - 8);
+      const y = clamp(pt.y, 8, view.H - 8);
+
+      c.save();
+      // 범위 안쪽 은은한 발광
+      if (!canceled) {
+        c.globalCompositeOperation = 'lighter';
+        const halo = c.createRadialGradient(x, y, R * 0.2, x, y, R);
+        halo.addColorStop(0, 'rgba(125,249,255,0.14)');
+        halo.addColorStop(1, 'rgba(0,0,0,0)');
+        c.fillStyle = halo;
+        c.beginPath(); c.arc(x, y, R, 0, TAU); c.fill();
+      }
+      c.restore();
+
+      c.save();
+      if (!canceled) { c.shadowColor = '#00e5ff'; c.shadowBlur = 12; }
+      c.strokeStyle = canceled ? 'rgba(255,91,214,0.7)' : 'rgba(125,249,255,0.95)';
+      c.lineWidth = aim.active ? 2.3 : 1.7;
+      c.setLineDash([7, 6]);
+      c.lineDashOffset = -S.t * 34;
+      c.beginPath(); c.arc(x, y, R, 0, TAU); c.stroke();
+      c.setLineDash([]);
+      c.shadowBlur = 0;
+      // 안쪽 링 + 조준 십자
+      c.strokeStyle = canceled ? 'rgba(255,91,214,0.45)' : 'rgba(125,249,255,0.4)';
+      c.lineWidth = 1;
+      c.beginPath(); c.arc(x, y, Math.max(4, R * 0.36), 0, TAU); c.stroke();
+      c.strokeStyle = 'rgba(255,255,255,0.92)';
+      c.lineWidth = 1.6;
+      c.beginPath();
+      c.moveTo(x - 9, y); c.lineTo(x + 9, y);
+      c.moveTo(x, y - 9); c.lineTo(x, y + 9);
       c.stroke();
-      c.fillStyle = 'rgba(125,249,255,0.75)';
-      c.beginPath(); c.arc(hover.x, hover.y, 2.6, 0, TAU); c.fill();
+      c.fillStyle = '#ffffff';
+      c.beginPath(); c.arc(x, y, 2.6, 0, TAU); c.fill();
+      c.restore();
+
+      // 첫 폭발에 바로 닿는 코어 하이라이트 — 연결선 + 밝은 흰 링
+      if (!canceled) {
+        const pulse = 0.5 + 0.5 * Math.sin(S.t * 7);
+        c.save();
+        c.globalCompositeOperation = 'lighter';
+        for (const co of S.cores) {
+          if (co.state !== 'idle' || !hitIds.has(co.id)) continue;
+          c.strokeStyle = 'rgba(255,255,255,' + (0.35 + 0.35 * pulse).toFixed(3) + ')';
+          c.lineWidth = 1.4;
+          c.setLineDash([3, 4]);
+          c.beginPath(); c.moveTo(x, y); c.lineTo(co.x, co.y); c.stroke();
+          c.setLineDash([]);
+          const hg = c.createRadialGradient(co.x, co.y, co.r * 0.5, co.x, co.y, co.r * 2.3);
+          hg.addColorStop(0, 'rgba(255,255,255,0.5)');
+          hg.addColorStop(1, 'rgba(255,255,255,0)');
+          c.fillStyle = hg;
+          c.beginPath(); c.arc(co.x, co.y, co.r * 2.3, 0, TAU); c.fill();
+          c.strokeStyle = '#ffffff';
+          c.lineWidth = 3;
+          c.beginPath(); c.arc(co.x, co.y, co.r + 5 + pulse * 2.5, 0, TAU); c.stroke();
+          c.strokeStyle = 'rgba(255,228,92,0.9)';
+          c.lineWidth = 1.6;
+          c.beginPath(); c.arc(co.x, co.y, co.r + 10 + pulse * 2.5, 0, TAU); c.stroke();
+        }
+        c.restore();
+      }
+
+      // 라벨
+      const n = pv ? pv.count : 0;
+      let label;
+      if (canceled) label = '✕ 여기서 떼면 취소';
+      else if (aim.active) label = n > 0 ? '떼면 기폭! · 코어 ' + n + '개' : '떼면 기폭! · 코어 없음';
+      else label = n > 0 ? '누르면 기폭 · 코어 ' + n + '개' : '코어를 범위 안으로!';
+      c.save();
+      c.font = '800 12px "Pretendard", system-ui, sans-serif';
+      c.textAlign = 'center';
+      const tw = c.measureText(label).width + 18;
+      const lx = clamp(x, tw / 2 + 6, view.W - tw / 2 - 6);
+      let ly = y + R + 20;
+      if (ly > view.H - 58) ly = y - R - 12;
+      if (ly < 40) ly = y + R + 20;
+      c.fillStyle = 'rgba(6, 9, 24, 0.84)';
+      c.strokeStyle = canceled ? 'rgba(255,91,214,0.7)' : (n > 0 ? 'rgba(125,249,255,0.75)' : 'rgba(255,228,92,0.65)');
+      c.lineWidth = 1;
+      roundRectPath(c, lx - tw / 2, ly - 11, tw, 22, 11);
+      c.fill(); c.stroke();
+      c.fillStyle = canceled ? '#ff9ae8' : (n > 0 ? '#eaffff' : '#ffe45c');
+      c.fillText(label, lx, ly + 4);
       c.restore();
     }
 
@@ -1263,6 +1553,7 @@
       if (S.shake > 0.3) c.translate((Math.random() - 0.5) * S.shake, (Math.random() - 0.5) * S.shake);
       drawBeams(c);
       drawRings(c);
+      drawTutorial(c);
       drawCores(c);
       drawParticles(c);
       drawSparkFx(c);
@@ -1305,6 +1596,18 @@
         chain: S.chain, maxChain: S.maxChain, score: S.score, stagePts: S.stagePts,
         sparksLeft: S.sparksLeft, sparksTotal: S.sparksTotal, cascade: S.cascade,
         stars: S.stars, time: +S.time.toFixed(2), runSparks: S.runSparks,
+        mod: { early: !!S.early, coreR: S.coreR || CORE_R, sparkR: S.sparkR || SPARK_R, blastScale: S.blastScale || 1 },
+        field: { x: field.x, y: field.y, w: field.w, h: field.h },
+        aim: {
+          active: aim.active, x: Math.round(aim.x), y: Math.round(aim.y), inside: aim.inside,
+          hoverOn: hover.on, hoverX: Math.round(hover.x), hoverY: Math.round(hover.y)
+        },
+        preview: previewAt(previewPoint()),
+        tutorial: {
+          active: !!(S.tutorial && S.tutorial.active),
+          x: Math.round(S.tutorial ? S.tutorial.x : 0), y: Math.round(S.tutorial ? S.tutorial.y : 0)
+        },
+        guideVisible: !!(el.guide && !el.guide.hidden),
         cores: S.cores.map((c) => ({ id: c.id, x: Math.round(c.x), y: Math.round(c.y), type: c.type, state: c.state })),
         best: loadBest()
       };
@@ -1326,6 +1629,16 @@
           return tryPlaceSpark(c.x + (ox || 0), c.y + (oy || 0));
         },
         simulate: function (x, y) { return simulateChain(x, y); },
+        preview: function (x, y) { return previewAt({ x: x, y: y, inside: pointInField(x, y, AIM_CANCEL_PAD), source: 'debug' }); },
+        aim: function (x, y, active) {
+          hover.x = x; hover.y = y; hover.on = true; hover.type = 'mouse';
+          if (active) {
+            aim.active = true; aim.pid = -1; aim.type = 'mouse'; aim.x = x; aim.y = y;
+            aim.inside = pointInField(x, y, AIM_CANCEL_PAD);
+          }
+          return previewAt(previewPoint());
+        },
+        cancelAim: function () { aim.active = false; aim.pid = null; hover.on = false; return true; },
         autoSpark: function () {
           if (!S || S.mode !== 'playing' || S.cascade) return null;
           const spot = findBestSpark();
@@ -1354,8 +1667,10 @@
     /* ---------------- boot ---------------- */
     canvas.addEventListener('pointerdown', onPointerDown);
     canvas.addEventListener('pointermove', onPointerMove);
+    canvas.addEventListener('pointerup', onPointerUp);
+    canvas.addEventListener('pointercancel', onPointerCancel);
     canvas.addEventListener('pointerleave', onPointerLeave);
-    canvas.addEventListener('pointercancel', onPointerLeave);
+    canvas.addEventListener('contextmenu', onContextMenu);
 
     S = blankState();
     computeField();
@@ -1379,8 +1694,10 @@
         clearTimeout(bannerTimer);
         canvas.removeEventListener('pointerdown', onPointerDown);
         canvas.removeEventListener('pointermove', onPointerMove);
+        canvas.removeEventListener('pointerup', onPointerUp);
+        canvas.removeEventListener('pointercancel', onPointerCancel);
         canvas.removeEventListener('pointerleave', onPointerLeave);
-        canvas.removeEventListener('pointercancel', onPointerLeave);
+        canvas.removeEventListener('contextmenu', onContextMenu);
         window.removeEventListener('keydown', onKeyDown);
         window.removeEventListener('blur', onBlur);
         if (root._ro) { try { root._ro.disconnect(); } catch (e) {} }
@@ -1399,10 +1716,10 @@
     icon: '💥',
     title: 'CHAIN REACTOR',
     kr: '체인 리액터',
-    sub: '원탭 연쇄 폭파 퍼즐',
+    sub: '끌어서 떼면 기폭 · 연쇄 폭파 퍼즐',
     comboLabel: 'MAX CHAIN',
     tags: ['원탭 연쇄 폭발', '특수 코어 4종', '스테이지 1~15', '♾ 무한 챌린지'],
-    desc: '피하기 0% — 코어 사이를 한 번 탭해 SPARK를 심으면 연쇄 폭발이 퍼지며 코어들이 팡! 팡! 팡! 터진다. 🔵 플라즈마(기본 폭발) · ⚡ 빔(가로·세로 레이저 점화) · 🧲 인력(0.4초 흡인 후 큰 폭발) · 🌟 증폭(반경 +30% · 점수 ×2). 기폭 횟수 안에 목표 연쇄 비율을 터뜨리면 3스타 클리어, 스테이지 1~15와 ♾ 무한 챌린지(ENDLESS)를 정복하라!',
+    desc: '피하기 0% — 화면을 누르고 끌어 SPARK 폭발 범위를 맞춘 뒤 떼면 그 자리에 기폭! 범위 안의 코어가 밝게 빛나고, 연쇄 폭발이 퍼지며 코어들이 팡! 팡! 팡! 터진다. 🔵 플라즈마(기본 폭발) · ⚡ 빔(가로·세로 레이저 점화) · 🧲 인력(0.4초 흡인 후 큰 폭발) · 🌟 증폭(반경 +30% · 점수 ×2). 기폭 횟수 안에 목표 연쇄 비율을 터뜨리면 3스타 클리어, 스테이지 1~15와 ♾ 무한 챌린지(ENDLESS)를 정복하라!',
     bestExtra: [{ key: 'bestStage', label: 'BEST STAGE' }],
     getBest: function () {
       const b = loadBest();

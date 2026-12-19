@@ -54,18 +54,22 @@
 
 ## TITLE 04 — CHAIN REACTOR (체인 리액터)
 
-**원탭 연쇄 폭파 퍼즐 — 피하기 0%.** 화면에 배치된 에너지 코어들 사이를 한 번 탭해 기폭점(**SPARK**)을 심으면 연쇄 폭발이 퍼지며 닿은 코어들이 팡! 팡! 팡! 차례로 터진다. SPARK 폭발 반경 58px(코어 1~2개를 동시에 점화 가능), 스테이지마다 정해진 기폭 횟수(1~2회) 안에 **목표 연쇄 비율(%)** 이상을 터뜨리면 클리어.
+**누르고 끌어 조준 → 떼면 기폭 — 연쇄 폭파 퍼즐 (피하기 0%).** 화면에 배치된 에너지 코어들 사이를 손가락/마우스로 누르고 끌어 **SPARK 폭발 반경(점선 원)**을 맞추면, 그 원 안에 들어와 첫 폭발에 바로 닿는 코어가 밝게 하이라이트되고 **떼는 순간** 그 자리에 SPARK가 기폭돼 연쇄 폭발이 퍼지며 닿은 코어들이 팡! 팡! 팡! 차례로 터진다. PC에서는 마우스를 올리기만 해도 같은 미리보기 원이 실시간으로 뜬다. **필드 밖으로 끌어내 떼면 기폭 취소**(기폭 횟수 소모 없음). 스테이지마다 정해진 기폭 횟수 안에 **목표 연쇄 비율(%)** 이상을 터뜨리면 클리어.
 
+- **v1.1 직관성 개선**
+  - **조준 미리보기** — 손가락/커서 위치에 SPARK 폭발 반경 점선 원 + 첫 폭발에 닿는 코어 밝은 흰/금 링 하이라이트 + 연결선, 원 아래에 `떼면 기폭! · 코어 N개` 라벨(0개면 노란색 `코어 없음`, 필드 밖이면 분홍색 `✕ 여기서 떼면 취소`).
+  - **STAGE 1 입문 가이드** — 시작 시 상단 1줄 `누르고 끌어서 폭발 범위를 맞춘 뒤 떼세요!` + 추천 기폭 지점에 은은하게 반짝이는 **튜토리얼 링**(`👆 여기서 누르고 끌어서 조준!`, 첫 기폭 시 사라짐).
+  - **STAGE 1~3 완화** — 기본 기폭 **2회** · 코어 반경 23px(기본 19) · SPARK 반경 66px(기본 58) · 폭발 반경 ×1.12(빔 레인 13.4px). STAGE 4~15는 기존 퍼즐 손맛 그대로(기폭 1~2회 · 코어 19px · SPARK 58px · 폭발 반경 72·62·122·94px).
 - **특수 코어 4종**
   - 🔵 **플라즈마 코어** — 기본 원형 폭발 (반경 72px).
   - ⚡ **빔 코어** — 터질 때 가로·세로로 레이저를 쏴 같은 줄(레인 ±12px)의 멀리 있는 코어까지 연쇄 점화(반경 62px).
   - 🧲 **인력 코어** — 폭발 전 0.4초 동안 주변 코어(반경 190px)를 자기 쪽으로 끌어당긴 뒤 크게 폭발(반경 122px) — 코어들이 뭉쳐 다음 연쇄가 이어지기 쉬워진다.
   - 🌟 **증폭 코어** — 폭발 반경 +30%(94px) 및 그 코어의 점수 배율 ×2.
-- **스테이지 1~15** — 갈수록 코어 수(9→24)·목표 연쇄 비율(55%→88%)·특수 코어 조합이 다양해지는 퍼즐. 기폭마다 연쇄 점수 = `100 × (1 + 0.25 × (연쇄 순번 − 1))`(증폭 코어는 ×2). 목표 달성 시 **1~3스타**(목표 달성 ★ / 목표+12% ★★ / 100% 전멸 ★★★), 실패 시 즉시 재시도 버튼(또는 `R`).
+- **스테이지 1~15** — 갈수록 코어 수(9→24)·목표 연쇄 비율(55%→88%)·특수 코어 조합이 다양해지는 퍼즐. STAGE 1~3은 기폭 2회 + 완화 반경, STAGE 4~10은 기폭 1회, STAGE 11~15는 기폭 2회. 기폭마다 연쇄 점수 = `100 × (1 + 0.25 × (연쇄 순번 − 1))`(증폭 코어는 ×2). 목표 달성 시 **1~3스타**(목표 달성 ★ / 목표+12% ★★ / 100% 전멸 ★★★), 실패 시 즉시 재시도 버튼(또는 `R`).
 - **♾ 무한 챌린지 (ENDLESS)** — 기폭 4회로 시작, 20개 코어(4종 혼합) 필드. 연쇄가 끝나면 코어 4개 보충, 필드를 100% 전멸시키면 **기폭 +1 보너스**로 새 필드 재생성. 기폭을 모두 쓰면 종료 — 최고 연쇄·최고 점수 경신!
 - **손맛 & 음향** — `js/audio.js` Web Audio 합성음: **연쇄 깊이에 따라 펜타토닉 상승 스케일로 음정이 올라가는 연쇄 폭발음**(`chainPop`, 여러 코어가 동시에 터져도 0.04초 간격 아르페지오로 들림), SPARK 점화음, 빔 레이저음, 인력 흡인음·큰 폭발음, 증폭 반짝임, 스테이지 클리어 팡파르, 실패음, 무한 챌린지 시작음.
 - **기록** — `localStorage` `flux.best.chain-reactor`에 `{ score, maxChain, bestStage }` 저장 → 런처 카드 BEST SCORE · MAX CHAIN · BEST STAGE 반영(게임 모듈 `comboLabel`·`bestExtra`로 라벨 지정).
-- 조작: 모바일 화면 탭(SPARK 설치), PC 클릭 · `R` 재시도 · `M` 음소거 · `Esc` 아케이드로.
+- 조작: 모바일 누르고 끌어 조준 → 떼면 기폭(필드 밖에서 떼면 취소) · PC 마우스 호버 미리보기 · 누르고 끌어 떼기 · `R` 재시도 · `M` 음소거 · `Esc` 아케이드로.
 
 ## TITLE 05 — PULSE BEAT (펄스 비트)
 
@@ -101,7 +105,7 @@ manifest.webmanifest, sw.js, icons/
 ## PWA
 
 - `manifest.webmanifest`: `name: "FLUX ARCADE · CHRONO ECHO × GRAVITY SLING × MIRROR BLADE × CHAIN REACTOR × PULSE BEAT"`, `short_name: "FLUX ARCADE"`, `start_url/scope: "./"`, `display: "standalone"`, 192/512 PNG + maskable 아이콘, `?play=chrono-echo` / `?play=gravity-sling` / `?play=mirror-blade` / `?play=chain-reactor` / `?play=pulse-beat` 바로가기.
-- `sw.js`: 상대경로(`./`) 기준 프리캐시 `flux-arcade-v5`(다섯 타이틀 에셋 포함), 내비게이션은 network-first → 오프라인 폴백, 이전 캐시(`flux-arcade-v1`·`v2`·`v3`·`v4`)는 activate에서 정리.
+- `sw.js`: 상대경로(`./`) 기준 프리캐시 `flux-arcade-v6`(다섯 타이틀 에셋 포함), 내비게이션은 network-first → 오프라인 폴백, 이전 캐시(`flux-arcade-v1`~`v5`)는 activate에서 자동 정리.
 - 상단 **📲 앱 설치** 버튼: `beforeinstallprompt` 기반, 미지원/이미 설치 시 안내 토스트.
 
 ## 로컬 실행
@@ -116,5 +120,5 @@ python3 -m http.server 8080
 - CHRONO ECHO: `hurt()`, `win()`, `boss()`, `echoCount()`
 - GRAVITY SLING: `hurt()`, `win()`, `boss()`, `wave(n)`, `charge(n)`, `core(x,y)`, `nova()`, `spawn(type)`, `bullets(n)`, `state()`
 - MIRROR BLADE: `hurt()`, `win()`, `boss()`, `wave(n)`, `dash(dx,dy)`, `dashTo(x,y)`, `spawn(type,x,y)`, `bullets(n,x,y,r)`, `cross()`, `tempest()`, `resetCd()`, `clearEnemies()`, `state()`
-- CHAIN REACTOR: `menu()`, `start(n)`, `next()`, `endless()`, `spark(x,y)`, `sparkAt(i,dx,dy)`, `simulate(x,y)`, `autoSpark()`, `win()`, `fail()`, `state()`
+- CHAIN REACTOR: `menu()`, `start(n)`, `next()`, `endless()`, `spark(x,y)`, `sparkAt(i,dx,dy)`, `simulate(x,y)`, `autoSpark()`, `preview(x,y)`, `aim(x,y,active)`, `cancelAim()`, `win()`, `fail()`, `state()` (`state()`에 조준 `aim` · 미리보기 `preview` · `tutorial` · `mod` · `field` 포함)
 - PULSE BEAT: `menu()`, `start(songId)`, `press(lane)`, `autoHit(on)`, `seek(sec)`, `finish(perfect)`(기본 true=남은 노트 전부 PERFECT 처리 후 완주, false=남은 노트 MISS로 완주), `songs()`, `state()`
