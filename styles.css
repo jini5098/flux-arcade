@@ -162,6 +162,34 @@ body::before {
 }
 .hero-sub { margin: 12px 0 0; color: var(--dim); font-size: 13.5px; font-weight: 600; letter-spacing: 0.01em; }
 
+/* ---------- launcher bar ---------- */
+.launcher-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 8px; margin-top: 14px;
+}
+.filter-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.filter-chip {
+  appearance: none; border: 1px solid rgba(0, 229, 255, 0.28);
+  background: rgba(12, 16, 40, 0.72); color: var(--dim);
+  font-family: inherit; font-size: 12px; font-weight: 800;
+  padding: 7px 11px; border-radius: 999px; cursor: pointer;
+  min-height: 36px; transition: all 0.16s ease;
+}
+.filter-chip.active {
+  color: #06101a; border-color: rgba(0, 229, 255, 0.9);
+  background: linear-gradient(90deg, var(--cyan), #7df3ff);
+  box-shadow: 0 0 14px rgba(0, 229, 255, 0.45);
+}
+.btn-random {
+  appearance: none; border: 1px solid rgba(255, 43, 214, 0.55);
+  background: linear-gradient(90deg, rgba(255, 43, 214, 0.22), rgba(0, 229, 255, 0.18));
+  color: #fff; font-family: inherit; font-size: 12px; font-weight: 900;
+  padding: 7px 13px; border-radius: 999px; cursor: pointer;
+  min-height: 36px; box-shadow: 0 0 14px rgba(255, 43, 214, 0.28);
+}
+.btn-random:active { transform: scale(0.96); }
+.game-card[hidden] { display: none !important; }
+
 /* ---------- game cards ---------- */
 .game-list { display: flex; flex-direction: column; gap: 14px; margin-top: 10px; }
 

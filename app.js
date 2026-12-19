@@ -197,8 +197,46 @@
   // The game module can refresh the launcher score chips any time.
   window.FluxUI = { toast, paintMute, fmt };
 
+  const GENRES = {
+    'chrono-echo': 'action',
+    'gravity-sling': 'action',
+    'mirror-blade': 'action',
+    'chain-reactor': 'puzzle',
+    'route-architect': 'puzzle',
+    'pulse-beat': 'rhythm',
+  };
+  let activeFilter = 'all';
+
+  function applyFilter(filter) {
+    activeFilter = filter || 'all';
+    document.querySelectorAll('.filter-chip').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.filter === activeFilter);
+    });
+    document.querySelectorAll('#game-list .game-card').forEach((card) => {
+      const g = GENRES[card.dataset.game] || 'action';
+      card.hidden = activeFilter !== 'all' && g !== activeFilter;
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     renderLauncher();
+    document.querySelectorAll('.filter-chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (window.FluxAudio) window.FluxAudio.ui();
+        applyFilter(btn.dataset.filter);
+      });
+    });
+    const rndBtn = $('#btn-random');
+    if (rndBtn) {
+      rndBtn.addEventListener('click', () => {
+        const visible = (FA.games || []).filter((g) => activeFilter === 'all' || (GENRES[g.id] || 'action') === activeFilter);
+        if (!visible.length) return;
+        const pick = visible[Math.floor(Math.random() * visible.length)];
+        if (window.FluxAudio) { window.FluxAudio.unlock(); window.FluxAudio.install(); }
+        toast(`🎲 오늘의 선택: ${pick.title}!`, 1800);
+        FA.launch(pick.id);
+      });
+    }
     // PWA shortcut (?play=chrono-echo) launches straight into the game.
     try {
       const params = new URLSearchParams(location.search);
