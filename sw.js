@@ -1,5 +1,5 @@
 /* FLUX ARCADE Service Worker — relative-scope cache so the PWA runs offline. */
-const CACHE = 'flux-arcade-v3';
+const CACHE = 'flux-arcade-v4';
 const ASSETS = [
   './',
   './index.html',
@@ -17,7 +17,9 @@ const ASSETS = [
   './games/gravity-sling/gravity-sling.css',
   './games/gravity-sling/gravity-sling.js',
   './games/mirror-blade/mirror-blade.css',
-  './games/mirror-blade/mirror-blade.js'
+  './games/mirror-blade/mirror-blade.js',
+  './games/chain-reactor/chain-reactor.css',
+  './games/chain-reactor/chain-reactor.js'
 ];
 
 self.addEventListener('install', (event) => {

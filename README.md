@@ -1,10 +1,10 @@
-# FLUX ARCADE · CHRONO ECHO × GRAVITY SLING × MIRROR BLADE
+# FLUX ARCADE · CHRONO ECHO × GRAVITY SLING × MIRROR BLADE × CHAIN REACTOR
 
-**설치형 PWA 아케이드 — 타이틀 01 CHRONO ECHO, 타이틀 02 GRAVITY SLING, 타이틀 03 MIRROR BLADE**
+**설치형 PWA 아케이드 — 타이틀 01 CHRONO ECHO, 타이틀 02 GRAVITY SLING, 타이틀 03 MIRROR BLADE, 타이틀 04 CHAIN REACTOR**
 
 - 라이브: https://jini5098.github.io/flux-arcade/
 - Android Chrome에서 **📲 앱 설치**로 홈 화면에 추가하면 오프라인에서도 실행됩니다.
-- 런처 카드 세 장(`TITLE 01 CHRONO ECHO`, `TITLE 02 GRAVITY SLING`, `TITLE 03 MIRROR BLADE`) — `SLOT 04`는 다음 타이틀 대기 슬롯.
+- 런처 카드 네 장(`TITLE 01 CHRONO ECHO`, `TITLE 02 GRAVITY SLING`, `TITLE 03 MIRROR BLADE`, `TITLE 04 CHAIN REACTOR`) — `SLOT 05`는 다음 타이틀 대기 슬롯.
 
 ## TITLE 01 — CHRONO ECHO (크로노 에코)
 
@@ -52,6 +52,21 @@
 - **손맛·기록** — `js/audio.js` Web Audio 합성음(대시·칼 베기·**패리 팅!**·결계 콰앙·섀도우 크로스·미러 템페스트·보스·클리어), `localStorage` `flux.best.mirror-blade`에 `{ score, combo, seals, parries }` 저장 → 런처 카드 BEST SCORE·MAX COMBO·MAX SEAL 반영.
 - 조작: 모바일 스와이프 + 스킬 버튼, PC 마우스 드래그/클릭 · 방향키+`Space` · `Q` 섀도우 크로스 · `E` 미러 템페스트 · `Esc` 나가기.
 
+## TITLE 04 — CHAIN REACTOR (체인 리액터)
+
+**원탭 연쇄 폭파 퍼즐 — 피하기 0%.** 화면에 배치된 에너지 코어들 사이를 한 번 탭해 기폭점(**SPARK**)을 심으면 연쇄 폭발이 퍼지며 닿은 코어들이 팡! 팡! 팡! 차례로 터진다. SPARK 폭발 반경 58px(코어 1~2개를 동시에 점화 가능), 스테이지마다 정해진 기폭 횟수(1~2회) 안에 **목표 연쇄 비율(%)** 이상을 터뜨리면 클리어.
+
+- **특수 코어 4종**
+  - 🔵 **플라즈마 코어** — 기본 원형 폭발 (반경 78px).
+  - ⚡ **빔 코어** — 터질 때 가로·세로로 레이저를 쏴 같은 줄(가로 ±12px·세로 ±12px 레인)의 멀리 있는 코어까지 연쇄 점화.
+  - 🧲 **인력 코어** — 폭발 전 0.4초 동안 주변 코어(반경 190px)를 자기 쪽으로 끌어당긴 뒤 크게 폭발(반경 128px) — 코어들이 뭉쳐 다음 연쇄가 이어지기 쉬워진다.
+  - 🌟 **증폭 코어** — 폭발 반경 +30%(101px) 및 그 코어의 점수 배율 ×2.
+- **스테이지 1~15** — 갈수록 코어 수(9→24)·목표 연쇄 비율(55%→88%)·특수 코어 조합이 다양해지는 퍼즐. 기폭마다 연쇄 점수 = `100 × (1 + 0.25 × (연쇄 순번 − 1))`(증폭 코어는 ×2). 목표 달성 시 **1~3스타**(목표 달성 ★ / 목표+12% ★★ / 100% 전멸 ★★★), 실패 시 즉시 재시도 버튼(또는 `R`).
+- **♾ 무한 챌린지 (ENDLESS)** — 기폭 4회로 시작, 20개 코어(4종 혼합) 필드. 연쇄가 끝나면 코어 4개 보충, 필드를 100% 전멸시키면 **기폭 +1 보너스**로 새 필드 재생성. 기폭을 모두 쓰면 종료 — 최고 연쇄·최고 점수 경신!
+- **손맛 & 음향** — `js/audio.js` Web Audio 합성음: **연쇄 깊이에 따라 펜타토닉 상승 스케일로 음정이 올라가는 연쇄 폭발음**(`chainPop`, 여러 코어가 동시에 터져도 0.04초 간격 아르페지오로 들림), SPARK 점화음, 빔 레이저음, 인력 흡인음·큰 폭발음, 증폭 반짝임, 스테이지 클리어 팡파르, 실패음, 무한 챌린지 시작음.
+- **기록** — `localStorage` `flux.best.chain-reactor`에 `{ score, maxChain, bestStage }` 저장 → 런처 카드 BEST SCORE · MAX CHAIN · BEST STAGE 반영(게임 모듈 `comboLabel`·`bestExtra`로 라벨 지정).
+- 조작: 모바일 화면 탭(SPARK 설치), PC 클릭 · `R` 재시도 · `M` 음소거 · `Esc` 아케이드로.
+
 ## 구조 — 모듈형 아케이드
 
 ```
@@ -62,6 +77,7 @@ js/audio.js                Web Audio API 합성 효과음
 games/chrono-echo/         타이틀 01 모듈 (JS + CSS)
 games/gravity-sling/       타이틀 02 모듈 (JS + CSS)
 games/mirror-blade/        타이틀 03 모듈 (JS + CSS)
+games/chain-reactor/       타이틀 04 모듈 (JS + CSS)
 manifest.webmanifest, sw.js, icons/
 ```
 
@@ -69,8 +85,8 @@ manifest.webmanifest, sw.js, icons/
 
 ## PWA
 
-- `manifest.webmanifest`: `name: "FLUX ARCADE · CHRONO ECHO × GRAVITY SLING × MIRROR BLADE"`, `short_name: "FLUX ARCADE"`, `start_url/scope: "./"`, `display: "standalone"`, 192/512 PNG + maskable 아이콘, `?play=chrono-echo` / `?play=gravity-sling` / `?play=mirror-blade` 바로가기.
-- `sw.js`: 상대경로(`./`) 기준 프리캐시 `flux-arcade-v3`(세 타이틀 에셋 포함), 내비게이션은 network-first → 오프라인 폴백, 이전 캐시(`flux-arcade-v1`·`v2`)는 activate에서 정리.
+- `manifest.webmanifest`: `name: "FLUX ARCADE · CHRONO ECHO × GRAVITY SLING × MIRROR BLADE × CHAIN REACTOR"`, `short_name: "FLUX ARCADE"`, `start_url/scope: "./"`, `display: "standalone"`, 192/512 PNG + maskable 아이콘, `?play=chrono-echo` / `?play=gravity-sling` / `?play=mirror-blade` / `?play=chain-reactor` 바로가기.
+- `sw.js`: 상대경로(`./`) 기준 프리캐시 `flux-arcade-v4`(네 타이틀 에셋 포함), 내비게이션은 network-first → 오프라인 폴백, 이전 캐시(`flux-arcade-v1`·`v2`·`v3`)는 activate에서 정리.
 - 상단 **📲 앱 설치** 버튼: `beforeinstallprompt` 기반, 미지원/이미 설치 시 안내 토스트.
 
 ## 로컬 실행
@@ -85,3 +101,4 @@ python3 -m http.server 8080
 - CHRONO ECHO: `hurt()`, `win()`, `boss()`, `echoCount()`
 - GRAVITY SLING: `hurt()`, `win()`, `boss()`, `wave(n)`, `charge(n)`, `core(x,y)`, `nova()`, `spawn(type)`, `bullets(n)`, `state()`
 - MIRROR BLADE: `hurt()`, `win()`, `boss()`, `wave(n)`, `dash(dx,dy)`, `dashTo(x,y)`, `spawn(type,x,y)`, `bullets(n,x,y,r)`, `cross()`, `tempest()`, `resetCd()`, `clearEnemies()`, `state()`
+- CHAIN REACTOR: `menu()`, `start(n)`, `next()`, `endless()`, `spark(x,y)`, `sparkAt(i,dx,dy)`, `simulate(x,y)`, `autoSpark()`, `win()`, `fail()`, `state()`

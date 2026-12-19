@@ -30,6 +30,8 @@
     if (gs) { gs.textContent = m ? '🔇' : '🔊'; gs.classList.toggle('off', m); }
     const ms = document.getElementById('ms-mute');
     if (ms) { ms.textContent = m ? '🔇' : '🔊'; ms.classList.toggle('off', m); }
+    const cs = document.getElementById('cr-mute');
+    if (cs) { cs.textContent = m ? '🔇' : '🔊'; cs.classList.toggle('off', m); }
   }
   if (muteBtn) {
     muteBtn.addEventListener('click', () => {
@@ -115,6 +117,7 @@
       `<span>${x.label} <b data-best-extra="${x.key}">${fmt(best && typeof best === 'object' ? best[x.key] : 0)}</b></span>`).join('');
     const tags = (game.tags || []).map((t, i) =>
       `<span class="gc-tag${i === 0 ? ' hot' : ''}">${t}</span>`).join('');
+    const comboLabel = game.comboLabel || 'MAX COMBO';
 
     const card = document.createElement('article');
     card.className = 'game-card';
@@ -140,7 +143,7 @@
         <p class="gc-desc">${game.desc || ''}</p>
         <div class="gc-best">
           <span>BEST SCORE <b data-best-score>${fmt(bestScore)}</b></span>
-          <span>MAX COMBO <b data-best-combo>${fmt(bestCombo)}</b></span>
+          <span>${comboLabel} <b data-best-combo>${fmt(bestCombo)}</b></span>
           ${bestExtras}
         </div>
         <button class="btn-play" type="button" data-play="${game.id}">▶ PLAY ${game.title}</button>

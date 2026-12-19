@@ -8,6 +8,7 @@
   let muted = false;
   try { muted = localStorage.getItem(STORE_KEY) === '1'; } catch (e) {}
   const lastPlayed = {};
+  let chainQueueAt = 0;
 
   function ensure() {
     if (ctx) return ctx;
@@ -268,6 +269,84 @@
       if (throttle('tempestHit', 60)) return;
       noise({ freq: 4200, to: 900, dur: 0.1, vol: 0.09, filter: 'bandpass', q: 1.3 });
       tone({ freq: 1480, to: 740, type: 'triangle', dur: 0.08, vol: 0.05 });
+    },
+
+    /* ---- CHAIN REACTOR (TITLE 04) SFX ---- */
+    chainSpark: function () {
+      // 기폭점(SPARK) 설치 — 짧게 치솟는 점화 핑
+      tone({ freq: 320, to: 920, type: 'triangle', dur: 0.12, vol: 0.14 });
+      noise({ freq: 1200, to: 5200, dur: 0.1, vol: 0.08, filter: 'bandpass', q: 1.2 });
+    },
+    chainPop: function (depth) {
+      // 연쇄 폭발 — 연쇄 깊이(depth)에 따라 펜타토닉 상승 스케일로 음정이 점점 올라간다.
+      // 같은 프레임에 여러 코어가 터져도 0.04초 간격으로 줄지어 아르페지오처럼 들린다.
+      const c = ensure();
+      if (!c || muted || c.state !== 'running') return;
+      try {
+        const now = c.currentTime;
+        const at = chainQueueAt > now ? chainQueueAt : now;
+        chainQueueAt = at + 0.04;
+        const delay = at - now;
+        const semi = [0, 2, 4, 7, 9];
+        const i = Math.max(0, Math.floor(depth || 1) - 1);
+        const deg = i % 5, oct = Math.min(2, Math.floor(i / 5));
+        const f = 523.25 * Math.pow(2, (semi[deg] + oct * 12) / 12);
+        tone({ freq: f, to: f * 1.03, type: 'triangle', dur: 0.15, vol: 0.16, delay: delay });
+        tone({ freq: f * 2, type: 'sine', dur: 0.1, vol: 0.055, delay: delay + 0.005 });
+        tone({ freq: f * 0.5, to: f * 0.25, type: 'sine', dur: 0.11, vol: 0.07, delay: delay });
+        noise({ freq: 2400 + i * 160, to: 420, dur: 0.09, vol: 0.085, filter: 'bandpass', q: 1.1, delay: delay });
+      } catch (e) {}
+    },
+    chainBeam: function () {
+      // 빔 코어 — 가로·세로 레이저 점화음
+      if (throttle('chainBeam', 40)) return;
+      tone({ freq: 1760, to: 220, type: 'sawtooth', dur: 0.16, vol: 0.09 });
+      tone({ freq: 3520, to: 880, type: 'square', dur: 0.1, vol: 0.04 });
+      noise({ freq: 6000, to: 1200, dur: 0.18, vol: 0.1, filter: 'highpass' });
+    },
+    chainMagnet: function () {
+      // 인력 코어 — 0.4초 흡인음 (상승하는 휘리릭 + 저음 윙)
+      if (throttle('chainMagnet', 120)) return;
+      tone({ freq: 90, to: 210, type: 'sine', dur: 0.42, vol: 0.14 });
+      tone({ freq: 220, to: 660, type: 'triangle', dur: 0.4, vol: 0.05 });
+      noise({ freq: 220, to: 2400, dur: 0.42, vol: 0.12, filter: 'bandpass', q: 1.4 });
+    },
+    chainMagnetPop: function () {
+      // 인력 코어 폭발 — 묵직하게 뭉쳐 터지는 큰 폭발
+      tone({ freq: 110, to: 32, type: 'sine', dur: 0.65, vol: 0.3 });
+      noise({ freq: 2600, to: 120, dur: 0.5, vol: 0.22, filter: 'lowpass' });
+      tone({ freq: 330, to: 990, type: 'triangle', dur: 0.22, vol: 0.07, delay: 0.03 });
+    },
+    chainAmp: function () {
+      // 증폭 코어 — 반짝이는 상승 화음
+      if (throttle('chainAmp', 70)) return;
+      [1047, 1319, 1568, 2093].forEach(function (n, i) {
+        tone({ freq: n, to: n * 1.5, type: 'triangle', dur: 0.2, vol: 0.07, delay: i * 0.035 });
+      });
+    },
+    chainFanfare: function () {
+      // 스테이지 클리어 팡파르 — 밝은 상승 아르페지오 + 반짝임
+      [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568, 2093].forEach(function (n, i) {
+        tone({ freq: n, to: n * 1.02, type: 'triangle', dur: 0.28, vol: 0.16, delay: i * 0.075 });
+        tone({ freq: n * 2, type: 'sine', dur: 0.2, vol: 0.05, delay: i * 0.075 + 0.01 });
+      });
+      [1568, 2093, 2637].forEach(function (n, i) {
+        tone({ freq: n, type: 'sine', dur: 0.5, vol: 0.07, delay: 0.58 + i * 0.06 });
+      });
+      noise({ freq: 3200, to: 9000, dur: 0.6, vol: 0.07, filter: 'highpass', delay: 0.5 });
+    },
+    chainFail: function () {
+      // 연쇄가 끊김 — 아쉽게 내려가는 음
+      [392, 330, 262, 196].forEach(function (n, i) {
+        tone({ freq: n, to: n * 0.78, type: 'triangle', dur: 0.3, vol: 0.14, delay: i * 0.13 });
+      });
+      noise({ freq: 400, to: 80, dur: 0.6, vol: 0.09, filter: 'lowpass', delay: 0.1 });
+    },
+    chainEndless: function () {
+      // 무한 챌린지 시작 — 도전의 상승 4음
+      [440, 554, 659, 880].forEach(function (n, i) {
+        tone({ freq: n, to: n * 1.2, type: 'triangle', dur: 0.18, vol: 0.1, delay: i * 0.06 });
+      });
     }
   };
 
