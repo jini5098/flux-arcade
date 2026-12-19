@@ -26,6 +26,8 @@
     }
     const gm = document.getElementById('ce-mute');
     if (gm) gm.textContent = m ? '🔇' : '🔊';
+    const gs = document.getElementById('gs-mute');
+    if (gs) { gs.textContent = m ? '🔇' : '🔊'; gs.classList.toggle('off', m); }
   }
   if (muteBtn) {
     muteBtn.addEventListener('click', () => {
@@ -117,7 +119,7 @@
       <div class="gc-head">
         <div class="gc-emblem" aria-hidden="true">
           <span class="ring"></span><span class="ring r2"></span>
-          <span class="bolt">⚡</span>
+          <span class="bolt">${game.icon || '⚡'}</span>
         </div>
         <div class="gc-titles">
           <div style="display:flex;gap:6px;align-items:center;margin-bottom:5px;flex-wrap:wrap">

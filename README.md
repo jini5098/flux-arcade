@@ -1,11 +1,12 @@
-# FLUX ARCADE · CHRONO ECHO
+# FLUX ARCADE · CHRONO ECHO × GRAVITY SLING
 
-**시간 분신 협동 액션 아케이드 — 설치형 PWA (Progressive Web App)**
+**설치형 PWA 아케이드 — 타이틀 01 CHRONO ECHO, 타이틀 02 GRAVITY SLING**
 
 - 라이브: https://jini5098.github.io/flux-arcade/
-- 런처 + 타이틀 01 `CHRONO ECHO` — Android Chrome에서 **📲 앱 설치**로 홈 화면에 추가하면 오프라인에서도 실행됩니다.
+- Android Chrome에서 **📲 앱 설치**로 홈 화면에 추가하면 오프라인에서도 실행됩니다.
+- 런처 카드 두 장(`TITLE 01 CHRONO ECHO`, `TITLE 02 GRAVITY SLING`) — `SLOT 03`은 다음 타이틀 대기 슬롯.
 
-## CHRONO ECHO — 크로노 에코
+## TITLE 01 — CHRONO ECHO (크로노 에코)
 
 **12초마다 시간 루프가 한 바퀴 돈다.** 방금 지나간 루프에서 내가 움직이고, 쏘고, 스킬을 쓴 그대로 — 홀로그램 **시간 분신(에코)**이 되어 현재의 나와 함께 싸운다.
 루프가 쌓일수록 나 + 에코 1 + 에코 2 + … 최대 5명이 동시에 탄막을 퍼붓는다.
@@ -16,14 +17,28 @@
 - **CHRONO WARDEN** — 5루프(60초)가 끝나면 등장하는 보스. 격파하면 **STAGE CLEAR**.
 - 루프가 완료될 때마다 체력 +8 회복.
 
-### 조작
-
 | | 이동 | 스킬 |
 |---|---|---|
 | 모바일 | 화면 아무 곳이나 터치 드래그 (가상 조이스틱) | ⚡ 타임 펄스 / 🌀 에코 폭주 버튼 (자동 조준 사격) |
 | PC | WASD / 방향키 | Space = 타임 펄스 · Shift = 에코 폭주 · Esc = 아케이드로 |
 
-최고 점수·최고 콤보는 `localStorage`에 저장된다.
+최고 점수·최고 콤보는 `localStorage`(`flux.best.chrono-echo`)에 저장된다.
+
+## TITLE 02 — GRAVITY SLING (그래비티 슬링)
+
+**중력 궤도 역습 액션.** 자동 사격하며 이동하고, 중력 코어(싱귤러리티)로 적의 빨간 탄막을 휘어잡아 아군 탄환으로 역전시킨다.
+
+- **🌀 중력 코어 (Singularity)** — 쿨다운 7초. 적이 밀집한 곳이나 탄막이 몰리는 지점(내 주변 포함)에 중력장(반경 190px, 5초)이 자동 전개된다.
+  - 중력장 안의 **적 빨간 탄막**은 휘어져 코어로 빨려들고, 코어에 닿으면 **시안/골드 탄환으로 역전(CONVERT!)**되어 가장 가까운 적을 역공한다. (역전당 +25점, 초신성 게이지 +10)
+  - **내 총알**도 중력장을 지나면 가속·커브를 그리며 공격력 ×1.3 + 관통(멀티 히트)으로 강화된다.
+  - 중력장 안의 적은 코어로 끌려오며 지속 피해를 받는다.
+- **💥 초신성 붕괴 (Supernova)** — 중력 코어에 흡수된 에너지 게이지가 100%가 되면 발동. 화면 전체의 적 탄막을 전부 골드 탄환으로 뒤집어 쏴버리고, 모든 적에게 큰 피해(보스 ×1.8)를 준다.
+- **웨이브 & 적** — 16초마다 웨이브 상승.
+  - WAVE 1 유영체(드리프터) · WAVE 2 다방향 탄막 적(스피터) · WAVE 3 저격수(조준선 예고 후 고속탄) · WAVE 4 중력 방해자(보라색 오라 안의 탄막은 중력에 저항해 역전 불가)
+  - WAVE 5 **SINGULARITY TITAN** — 방사 탄막, 2페이즈부터 회전 스파이럴탄 + 중력 파동(플레이어를 끌어당김), 3페이즈 과부하. 격파 시 **STAGE CLEAR** → **♾ 계속 도전(ENDLESS)** 으로 무한 웨이브에 도전하거나 다시 시작/아케이드로.
+- 조작: 모바일 터치 드래그 조이스틱 + 스킬 버튼, PC WASD/방향키 · Space(중력 코어) · Shift(초신성) · Esc(나가기).
+- Web Audio API 합성 효과음(중력 코어 전개·중력 윙윙·역전 CONVERT·초신성 폭발·초신성 준비·웨이브·사격·타격·격파·보스 경고·게임오버·클리어), 🔊/🔇 토글(로컬 저장).
+- 최고 점수·최고 콤보·최대 역전 수 `localStorage`(`flux.best.gravity-sling`), 런처 카드에 BEST SCORE 반영.
 
 ## 구조 — 모듈형 아케이드
 
@@ -33,6 +48,7 @@ app.js                     런처 카드·설치 버튼·서비스워커
 js/registry.js             게임 레지스트리 (FluxArcade.register / launch)
 js/audio.js                Web Audio API 합성 효과음
 games/chrono-echo/         타이틀 01 모듈 (JS + CSS)
+games/gravity-sling/       타이틀 02 모듈 (JS + CSS)
 manifest.webmanifest, sw.js, icons/
 ```
 
@@ -40,9 +56,9 @@ manifest.webmanifest, sw.js, icons/
 
 ## PWA
 
-- `manifest.webmanifest`: `name: "FLUX ARCADE · CHRONO ECHO"`, `short_name: "FLUX ARCADE"`, `start_url/scope: "./"`, `display: "standalone"`, 192/512 PNG + maskable 아이콘
-- `sw.js`: 상대경로(`./`) 기준 프리캐시, 내비게이션은 network-first → 오프라인 폴백
-- 상단 **📲 앱 설치** 버튼: `beforeinstallprompt` 기반, 미지원/이미 설치 시 안내 토스트
+- `manifest.webmanifest`: `name: "FLUX ARCADE · CHRONO ECHO × GRAVITY SLING"`, `short_name: "FLUX ARCADE"`, `start_url/scope: "./"`, `display: "standalone"`, 192/512 PNG + maskable 아이콘, `?play=chrono-echo` / `?play=gravity-sling` 바로가기.
+- `sw.js`: 상대경로(`./`) 기준 프리캐시 `flux-arcade-v2`(두 타이틀 에셋 포함), 내비게이션은 network-first → 오프라인 폴백, 이전 캐시(`flux-arcade-v1`)는 activate에서 정리.
+- 상단 **📲 앱 설치** 버튼: `beforeinstallprompt` 기반, 미지원/이미 설치 시 안내 토스트.
 
 ## 로컬 실행
 
@@ -51,4 +67,7 @@ python3 -m http.server 8080
 # http://localhost:8080/
 ```
 
-테스트 훅: `?debug=1`을 붙이면 `window.FluxDebug` (`hurt()`, `win()`, `boss()`)가 열린다. 일반 플레이에는 영향 없음.
+테스트 훅: `?debug=1`을 붙이면 `window.FluxDebug`가 열린다(일반 플레이에는 영향 없음).
+
+- CHRONO ECHO: `hurt()`, `win()`, `boss()`, `echoCount()`
+- GRAVITY SLING: `hurt()`, `win()`, `boss()`, `wave(n)`, `charge(n)`, `core(x,y)`, `nova()`, `spawn(type)`, `bullets(n)`, `state()`

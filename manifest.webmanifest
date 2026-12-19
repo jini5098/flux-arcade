@@ -1,18 +1,24 @@
 {
-  "name": "FLUX ARCADE · CHRONO ECHO",
+  "name": "FLUX ARCADE · CHRONO ECHO × GRAVITY SLING",
   "short_name": "FLUX ARCADE",
-  "description": "시간 분신 협동 액션 CHRONO ECHO — 12초마다 시간 루프가 돌고, 과거의 내가 홀로그램 분신이 되어 함께 싸운다.",
+  "description": "시간 분신 협동 액션 CHRONO ECHO, 그리고 적 탄막을 중력으로 역전하는 GRAVITY SLING — 설치형 PWA 아케이드.",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./",
   "scope": "./",
   "id": "./",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "any",
   "background_color": "#050510",
   "theme_color": "#070714",
-  "categories": ["games", "entertainment"],
+  "categories": [
+    "games",
+    "entertainment"
+  ],
   "icons": [
     {
       "src": "icons/icon-192.png",
@@ -37,9 +43,28 @@
     {
       "name": "▶ PLAY CHRONO ECHO",
       "short_name": "CHRONO ECHO",
-      "description": "바로 플레이",
+      "description": "시간 분신 협동 액션 바로 플레이",
       "url": "./?play=chrono-echo",
-      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "▶ PLAY GRAVITY SLING",
+      "short_name": "GRAVITY SLING",
+      "description": "중력 궤도 역습 액션 바로 플레이",
+      "url": "./?play=gravity-sling",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }

@@ -171,6 +171,45 @@
       [660, 880, 1175].forEach(function (n, i) {
         tone({ freq: n, type: 'sine', dur: 0.16, vol: 0.1, delay: i * 0.07 });
       });
+    },
+
+    /* ---- GRAVITY SLING (TITLE 02) SFX ---- */
+    gravityCore: function () {
+      // 중력 코어 전개 — 낮게 휘어지는 윙윙 + 위로 번지는 반짝임
+      tone({ freq: 200, to: 52, type: 'sawtooth', dur: 0.55, vol: 0.16 });
+      tone({ freq: 400, to: 104, type: 'sine', dur: 0.5, vol: 0.07, delay: 0.04 });
+      noise({ freq: 900, to: 140, dur: 0.55, vol: 0.1, filter: 'lowpass', q: 0.8 });
+      tone({ freq: 660, to: 1320, type: 'triangle', dur: 0.22, vol: 0.06, delay: 0.16 });
+    },
+    gravityHum: function () {
+      // 코어가 살아있는 동안 반복되는 저음 윙윙 (스로틀)
+      if (throttle('gravityHum', 520)) return;
+      tone({ freq: 72, to: 58, type: 'sine', dur: 0.5, vol: 0.085 });
+      tone({ freq: 144, to: 116, type: 'triangle', dur: 0.46, vol: 0.028 });
+    },
+    convert: function () {
+      // 적 탄막 → 아군 탄환 역전음 (짧게 치솟는 핑)
+      if (throttle('convert', 60)) return;
+      tone({ freq: 540, to: 1080, type: 'triangle', dur: 0.085, vol: 0.075 });
+      tone({ freq: 1520, to: 1980, type: 'sine', dur: 0.06, vol: 0.035, delay: 0.035 });
+    },
+    supernova: function () {
+      // 초신성 폭발 — 깊은 저음 폭발 + 노이즈 스위프 + 금빛 화음
+      tone({ freq: 130, to: 28, type: 'sine', dur: 1.15, vol: 0.36 });
+      tone({ freq: 260, to: 52, type: 'sawtooth', dur: 0.8, vol: 0.12 });
+      noise({ freq: 5200, to: 90, dur: 1.25, vol: 0.3, filter: 'lowpass', q: 0.7 });
+      [523, 784, 1047, 1568].forEach(function (n, i) {
+        tone({ freq: n, to: n * 1.5, type: 'triangle', dur: 0.28, vol: 0.08, delay: 0.05 + i * 0.06 });
+      });
+    },
+    novaReady: function () {
+      [880, 1175, 1568].forEach(function (n, i) {
+        tone({ freq: n, type: 'sine', dur: 0.18, vol: 0.09, delay: i * 0.07 });
+      });
+    },
+    waveUp: function () {
+      tone({ freq: 392, to: 523, type: 'triangle', dur: 0.16, vol: 0.1 });
+      tone({ freq: 523, to: 659, type: 'triangle', dur: 0.2, vol: 0.09, delay: 0.12 });
     }
   };
 
