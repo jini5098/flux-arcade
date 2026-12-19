@@ -1,5 +1,5 @@
 /* FLUX ARCADE Service Worker — relative-scope cache so the PWA runs offline. */
-const CACHE = 'flux-arcade-v9';
+const CACHE = 'flux-arcade-v10';
 const ASSETS = [
   './',
   './index.html',
@@ -23,7 +23,9 @@ const ASSETS = [
   './games/pulse-beat/pulse-beat.css',
   './games/pulse-beat/pulse-beat.js',
   './games/route-architect/route-architect.css',
-  './games/route-architect/route-architect.js'
+  './games/route-architect/route-architect.js',
+  './games/orbit-pinball/orbit-pinball.css',
+  './games/orbit-pinball/orbit-pinball.js'
 ];
 
 self.addEventListener('install', (event) => {

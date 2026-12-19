@@ -36,6 +36,8 @@
     if (pb) { pb.textContent = m ? '🔇' : '🔊'; pb.classList.toggle('off', m); }
     const ra = document.getElementById('ra-mute');
     if (ra) { ra.textContent = m ? '🔇' : '🔊'; ra.classList.toggle('off', m); }
+    const op = document.getElementById('op-mute');
+    if (op) { op.textContent = m ? '🔇' : '🔊'; op.classList.toggle('off', m); }
   }
   if (muteBtn) {
     muteBtn.addEventListener('click', () => {
@@ -185,7 +187,8 @@
     const cr = readKey('flux.best.chain-reactor');
     const pb = readKey('flux.best.pulse-beat');
     const ra = readKey('flux.best.route-architect');
-    const scores = [ce.score || 0, gs.score || 0, mb.score || 0, cr.score || 0, pb.score || 0, ra.score || 0];
+    const op = readKey('flux.best.orbit-pinball');
+    const scores = [ce.score || 0, gs.score || 0, mb.score || 0, cr.score || 0, pb.score || 0, ra.score || 0, op.score || 0];
     const total = scores.reduce((a, b) => a + Number(b || 0), 0);
     const trophies = [
       { ico: '🎮', name: '첫 발걸음', desc: '아무 게임이나 기록 세우기', ok: total > 0 },
