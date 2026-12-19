@@ -1,10 +1,10 @@
-# FLUX ARCADE · CHRONO ECHO × GRAVITY SLING × MIRROR BLADE × CHAIN REACTOR × PULSE BEAT
+# FLUX ARCADE · CHRONO ECHO × GRAVITY SLING × MIRROR BLADE × CHAIN REACTOR × PULSE BEAT × ROUTE ARCHITECT
 
-**설치형 PWA 아케이드 — 타이틀 01 CHRONO ECHO, 타이틀 02 GRAVITY SLING, 타이틀 03 MIRROR BLADE, 타이틀 04 CHAIN REACTOR, 타이틀 05 PULSE BEAT**
+**설치형 PWA 아케이드 — 타이틀 01 CHRONO ECHO, 타이틀 02 GRAVITY SLING, 타이틀 03 MIRROR BLADE, 타이틀 04 CHAIN REACTOR, 타이틀 05 PULSE BEAT, 타이틀 06 ROUTE ARCHITECT**
 
 - 라이브: https://jini5098.github.io/flux-arcade/
 - Android Chrome에서 **📲 앱 설치**로 홈 화면에 추가하면 오프라인에서도 실행됩니다.
-- 런처 카드 다섯 장(`TITLE 01 CHRONO ECHO`, `TITLE 02 GRAVITY SLING`, `TITLE 03 MIRROR BLADE`, `TITLE 04 CHAIN REACTOR`, `TITLE 05 PULSE BEAT`) — `SLOT 06`은 다음 타이틀 대기 슬롯.
+- 런처 카드 여섯 장(`TITLE 01 CHRONO ECHO`, `TITLE 02 GRAVITY SLING`, `TITLE 03 MIRROR BLADE`, `TITLE 04 CHAIN REACTOR`, `TITLE 05 PULSE BEAT`, `TITLE 06 ROUTE ARCHITECT`) — `SLOT 07`은 다음 타이틀 대기 슬롯.
 
 ## TITLE 01 — CHRONO ECHO (크로노 에코)
 
@@ -85,7 +85,23 @@
 - **기록** — `localStorage` `flux.best.pulse-beat`에 `{ score, maxCombo, bestRank }` 저장 → 런처 카드 `BEST SCORE` · `MAX COMBO` · `BEST RANK` 반영.
 - **음향** — Web Audio 합성 BGM(스케줄러가 16분음표 그리드를 0.22초 선행 예약), 판정 블립(PERFECT/GREAT/GOOD/MISS/FEVER), 곡 완주 팡파르, 🔊/🔇 토글(로컬 저장 `flux.muted` 공유).
 
+## TITLE 06 — ROUTE ARCHITECT (루트 아키텍트)
+
+**실시간 미로 설계 타워디펜스 — 피하기 0%.** 7×9 네온 그리드 보드의 상단 입구 **PORTAL**에서 하단 방어 **CORE**로 적들이 몰려온다. 빈 타일을 탭해 벽/타워를 놓으면 적들의 이동 경로가 **BFS 최단 경로로 즉시 재계산**되어 빛나는 점선으로 보이고, 지그재그 미로로 적을 최대한 먼 길로 돌게 설계할수록 타워가 오래 때린다. 길을 완전히 막는 배치는 자동 차단되며 `"길을 완전히 막을 수 없어요!"` 토스트가 뜬다.
+
+- **타워 4종 & 업그레이드**
+  - 🧱 **벽 블록** (15G) — 값싸게 길을 길게 꼬는 블록 (공격 없음 · 업그레이드 없음 · 판매 +10G)
+  - ⚡ **펄스 터렛** (40G) — 빠른 단일 연사 (LV1 공격력 9 · 범위 2.25칸 · 0.30초 연사 → LV2 15/2.55/0.26 → LV3 24/2.85/0.22, 업그레이드 35G·60G)
+  - ❄️ **프로스트 코일** (55G) — 범위(1.90칸) 내 적 이동속도 **45% 감속** + 약한 냉기 피해 (LV2 50%·2.20칸, LV3 55%·2.50칸, 업그레이드 50G·85G)
+  - 💥 **노바 캐논** (80G) — 느리지만 광역 스플래시 폭발 (LV1 30 피해·범위 2.60칸·폭발 1.15칸·1.55초 → LV2 50/2.90/1.35 → LV3 80/3.20/1.55, 업그레이드 70G·120G)
+  - 이미 지은 타워를 탭하면 **업그레이드(LV2·LV3) / 판매(70% 환불) 팝업**이 뜬다 (벽은 판매만).
+- **웨이브 & 모드** — 시작 골드 100G · CORE 20. 총 **10 웨이브** (W5 중보스 **GATEKEEPER** 620HP · W10 최종 보스 **NEXUS OVERLORD** 2600HP — 보스 HP 바 표시). 웨이브 사이 준비 시간(첫 웨이브 15초 · 이후 8초)이 흐르거나 **▶ 즉시 시작**을 누르면 바로 시작되며, 남은 준비 시간 1초당 2G의 **조기 시작 보너스 골드**를 받는다. **1× / 2× 배속** 토글. W10 클리어 시 **STAGE CLEAR** → **♾ 계속 도전(ENDLESS)** 으로 W11부터 무한 웨이브(웨이브마다 적 HP ×1.3, 5웨이브마다 보스)에 도전. CORE가 0이 되면 GAME OVER / CHALLENGE END.
+- **음향** — `js/audio.js` Web Audio 합성음: 타워 설치(`raBuild`)·업그레이드(`raUpgrade`)·판매(`raSell`)·펄스 포격(`raPulse`)·노바 발사/폭발(`raNova`/`raNovaBoom`)·프로스트(`raFrost`)·격파(`raKill`)·거부(`raDeny`)·웨이브 시작(`raWaveStart`)·웨이브 클리어(`raWaveClear`)·보스 경고(`raBossWarn`)·STAGE CLEAR(`raClear`)·게임오버(`raGameOver`).
+- **기록** — `localStorage` `flux.best.route-architect`에 `{ score, maxWave }` 저장 → 런처 카드 `BEST SCORE` · `MAX WAVE` 반영.
+- 조작: 모바일 하단 4종 타워 버튼 선택 → 빈 타일 탭 설치, 지은 타워 탭 → 업그레이드/판매 팝업 · PC `1`~`4` 타워 선택 · `Space`/`Enter` 즉시 시작 · `T` 배속 · `M` 음소거 · `Esc` 팝업 닫기/아케이드로.
+
 ## 구조 — 모듈형 아케이드
+
 
 ```
 index.html                 런처 + PWA 셸
@@ -97,6 +113,7 @@ games/gravity-sling/       타이틀 02 모듈 (JS + CSS)
 games/mirror-blade/        타이틀 03 모듈 (JS + CSS)
 games/chain-reactor/       타이틀 04 모듈 (JS + CSS)
 games/pulse-beat/          타이틀 05 모듈 (JS + CSS)
+games/route-architect/     타이틀 06 모듈 (JS + CSS)
 manifest.webmanifest, sw.js, icons/
 ```
 
@@ -104,8 +121,8 @@ manifest.webmanifest, sw.js, icons/
 
 ## PWA
 
-- `manifest.webmanifest`: `name: "FLUX ARCADE · CHRONO ECHO × GRAVITY SLING × MIRROR BLADE × CHAIN REACTOR × PULSE BEAT"`, `short_name: "FLUX ARCADE"`, `start_url/scope: "./"`, `display: "standalone"`, 192/512 PNG + maskable 아이콘, `?play=chrono-echo` / `?play=gravity-sling` / `?play=mirror-blade` / `?play=chain-reactor` / `?play=pulse-beat` 바로가기.
-- `sw.js`: 상대경로(`./`) 기준 프리캐시 `flux-arcade-v6`(다섯 타이틀 에셋 포함), 내비게이션은 network-first → 오프라인 폴백, 이전 캐시(`flux-arcade-v1`~`v5`)는 activate에서 자동 정리.
+- `manifest.webmanifest`: `name: "FLUX ARCADE · CHRONO ECHO × GRAVITY SLING × MIRROR BLADE × CHAIN REACTOR × PULSE BEAT × ROUTE ARCHITECT"`, `short_name: "FLUX ARCADE"`, `start_url/scope: "./"`, `display: "standalone"`, 192/512 PNG + maskable 아이콘, `?play=chrono-echo` / `?play=gravity-sling` / `?play=mirror-blade` / `?play=chain-reactor` / `?play=pulse-beat` / `?play=route-architect` 바로가기.
+- `sw.js`: 상대경로(`./`) 기준 프리캐시 `flux-arcade-v7`(여섯 타이틀 에셋 포함), 내비게이션은 network-first → 오프라인 폴백, 이전 캐시(`flux-arcade-v1`~`v6`)는 activate에서 자동 정리.
 - 상단 **📲 앱 설치** 버튼: `beforeinstallprompt` 기반, 미지원/이미 설치 시 안내 토스트.
 
 ## 로컬 실행
@@ -122,3 +139,4 @@ python3 -m http.server 8080
 - MIRROR BLADE: `hurt()`, `win()`, `boss()`, `wave(n)`, `dash(dx,dy)`, `dashTo(x,y)`, `spawn(type,x,y)`, `bullets(n,x,y,r)`, `cross()`, `tempest()`, `resetCd()`, `clearEnemies()`, `state()`
 - CHAIN REACTOR: `menu()`, `start(n)`, `next()`, `endless()`, `spark(x,y)`, `sparkAt(i,dx,dy)`, `simulate(x,y)`, `autoSpark()`, `preview(x,y)`, `aim(x,y,active)`, `cancelAim()`, `win()`, `fail()`, `state()` (`state()`에 조준 `aim` · 미리보기 `preview` · `tutorial` · `mod` · `field` 포함)
 - PULSE BEAT: `menu()`, `start(songId)`, `press(lane)`, `autoHit(on)`, `seek(sec)`, `finish(perfect)`(기본 true=남은 노트 전부 PERFECT 처리 후 완주, false=남은 노트 MISS로 완주), `songs()`, `state()`
+- ROUTE ARCHITECT: `menu()`, `start()`, `retry()`, `endless()`, `exit()`, `select(type)`, `place(c,r,type)`, `simulatePlace(c,r)`, `tapCell(c,r)`, `cellPx(c,r)`, `upgrade()`, `sell()`, `closePopup()`, `startWave()`, `setPrep(sec)`, `setSpeed(n)`, `toggleSpeed()`, `addGold(n)`, `jumpWave(n)`, `finishWave()`, `killAll()`, `hurtCore(n)`, `path()`, `state()` (`state()`에 `path`·`grid`·`towers`·`enemies`·`shots`·`popup`·`board` 포함)

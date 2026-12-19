@@ -347,6 +347,114 @@
       [440, 554, 659, 880].forEach(function (n, i) {
         tone({ freq: n, to: n * 1.2, type: 'triangle', dur: 0.18, vol: 0.1, delay: i * 0.06 });
       });
+    },
+
+    /* ---- ROUTE ARCHITECT (TITLE 06) SFX ---- */
+    raUi: function () {
+      tone({ freq: 660, to: 990, type: 'triangle', dur: 0.06, vol: 0.09 });
+    },
+    raBuild: function () {
+      // 타워 설치 — 묵직한 착지 + 상승하는 점화 핑
+      tone({ freq: 180, to: 90, type: 'square', dur: 0.09, vol: 0.13 });
+      tone({ freq: 520, to: 880, type: 'triangle', dur: 0.14, vol: 0.12, delay: 0.03 });
+      noise({ freq: 1600, to: 600, dur: 0.09, vol: 0.08, filter: 'bandpass', q: 1.1 });
+    },
+    raUpgrade: function () {
+      // 업그레이드 — 반짝이는 상승 아르페지오
+      [660, 880, 1108, 1320].forEach(function (n, i) {
+        tone({ freq: n, to: n * 1.08, type: 'triangle', dur: 0.16, vol: 0.12, delay: i * 0.055 });
+      });
+      tone({ freq: 330, to: 660, type: 'sine', dur: 0.24, vol: 0.08 });
+      noise({ freq: 5200, to: 1400, dur: 0.18, vol: 0.05, filter: 'highpass' });
+    },
+    raSell: function () {
+      // 판매 — 코인 카운트 + 내려가는 반짝임
+      [1320, 1108, 880, 660].forEach(function (n, i) {
+        tone({ freq: n, type: 'triangle', dur: 0.1, vol: 0.1, delay: i * 0.05 });
+      });
+      tone({ freq: 1568, type: 'sine', dur: 0.09, vol: 0.06, delay: 0.02 });
+    },
+    raPulse: function () {
+      // 펄스 터렛 포격 — 빠른 전기 핑
+      if (throttle('raPulse', 55)) return;
+      tone({ freq: 1480, to: 620, type: 'square', dur: 0.05, vol: 0.05 });
+      tone({ freq: 990, to: 1480, type: 'triangle', dur: 0.04, vol: 0.05 });
+      noise({ freq: 4200, dur: 0.025, vol: 0.03, filter: 'highpass' });
+    },
+    raNova: function () {
+      // 노바 캐논 발사 — 낮게 울리는 발사음
+      if (throttle('raNova', 110)) return;
+      tone({ freq: 150, to: 55, type: 'sawtooth', dur: 0.16, vol: 0.15 });
+      noise({ freq: 900, to: 240, dur: 0.14, vol: 0.1, filter: 'lowpass' });
+    },
+    raNovaBoom: function () {
+      // 노바 캐논 광역 폭발 — 묵직한 폭발 + 잔향
+      if (throttle('raNovaBoom', 90)) return;
+      tone({ freq: 110, to: 30, type: 'sine', dur: 0.5, vol: 0.26 });
+      noise({ freq: 2600, to: 110, dur: 0.42, vol: 0.2, filter: 'lowpass' });
+      tone({ freq: 330, to: 90, type: 'sawtooth', dur: 0.25, vol: 0.08, delay: 0.02 });
+    },
+    raFrost: function () {
+      // 프로스트 코일 — 서늘하게 퍼지는 결정음
+      if (throttle('raFrost', 180)) return;
+      tone({ freq: 1760, to: 1320, type: 'sine', dur: 0.14, vol: 0.05 });
+      tone({ freq: 2350, to: 1980, type: 'triangle', dur: 0.12, vol: 0.03, delay: 0.02 });
+      noise({ freq: 6400, to: 2800, dur: 0.14, vol: 0.035, filter: 'highpass' });
+    },
+    raKill: function () {
+      // 적 격파 — 짧은 팝
+      if (throttle('raKill', 45)) return;
+      tone({ freq: 420, to: 180, type: 'triangle', dur: 0.09, vol: 0.09 });
+      noise({ freq: 1800, to: 400, dur: 0.07, vol: 0.06 });
+    },
+    raDeny: function () {
+      // 설치 거부 — 둔탁한 버저
+      tone({ freq: 160, to: 120, type: 'square', dur: 0.14, vol: 0.12 });
+      tone({ freq: 120, to: 90, type: 'sawtooth', dur: 0.16, vol: 0.08, delay: 0.05 });
+    },
+    raHurt: function () {
+      // 코어 피격 — 경보 쿵
+      tone({ freq: 220, to: 70, type: 'sawtooth', dur: 0.26, vol: 0.16 });
+      noise({ freq: 600, to: 120, dur: 0.24, vol: 0.13, filter: 'lowpass' });
+    },
+    raWaveStart: function () {
+      // 웨이브 시작 — 두 음 상승 경적
+      tone({ freq: 330, to: 392, type: 'triangle', dur: 0.18, vol: 0.13 });
+      tone({ freq: 392, to: 523, type: 'triangle', dur: 0.24, vol: 0.13, delay: 0.14 });
+      tone({ freq: 660, to: 784, type: 'sine', dur: 0.2, vol: 0.06, delay: 0.14 });
+    },
+    raWaveClear: function () {
+      // 웨이브 돌파 — 밝은 4음 아르페지오
+      [523.25, 659.25, 783.99, 1046.5].forEach(function (n, i) {
+        tone({ freq: n, to: n * 1.02, type: 'triangle', dur: 0.2, vol: 0.12, delay: i * 0.07 });
+      });
+      tone({ freq: 1568, type: 'sine', dur: 0.3, vol: 0.05, delay: 0.24 });
+    },
+    raBossWarn: function () {
+      // 보스 경고 — 낮게 울리는 3연 사이렌
+      [0, 0.26, 0.52].forEach(function (d) {
+        tone({ freq: 130, to: 98, type: 'sawtooth', dur: 0.22, vol: 0.15, delay: d });
+        tone({ freq: 260, to: 196, type: 'square', dur: 0.18, vol: 0.06, delay: d });
+      });
+    },
+    raClear: function () {
+      // STAGE CLEAR 팡파르 — 웅장한 상승 화음 + 반짝임
+      [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568, 2093].forEach(function (n, i) {
+        tone({ freq: n, to: n * 1.02, type: 'triangle', dur: 0.3, vol: 0.16, delay: i * 0.08 });
+        tone({ freq: n * 2, type: 'sine', dur: 0.2, vol: 0.05, delay: i * 0.08 + 0.012 });
+      });
+      [1568, 2093, 2637].forEach(function (n, i) {
+        tone({ freq: n, type: 'sine', dur: 0.6, vol: 0.08, delay: 0.62 + i * 0.07 });
+      });
+      noise({ freq: 3200, to: 9000, dur: 0.65, vol: 0.08, filter: 'highpass', delay: 0.52 });
+    },
+    raGameOver: function () {
+      // 게임 오버 — 무너지는 저음
+      [392, 311, 247, 165].forEach(function (n, i) {
+        tone({ freq: n, to: n * 0.7, type: 'triangle', dur: 0.38, vol: 0.16, delay: i * 0.17 });
+      });
+      noise({ freq: 480, to: 60, dur: 0.9, vol: 0.14, filter: 'lowpass', delay: 0.08 });
+      tone({ freq: 82, to: 40, type: 'sawtooth', dur: 0.9, vol: 0.1 });
     }
   };
 

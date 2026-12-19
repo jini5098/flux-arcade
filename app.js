@@ -34,6 +34,8 @@
     if (cs) { cs.textContent = m ? '🔇' : '🔊'; cs.classList.toggle('off', m); }
     const pb = document.getElementById('pb-mute');
     if (pb) { pb.textContent = m ? '🔇' : '🔊'; pb.classList.toggle('off', m); }
+    const ra = document.getElementById('ra-mute');
+    if (ra) { ra.textContent = m ? '🔇' : '🔊'; ra.classList.toggle('off', m); }
   }
   if (muteBtn) {
     muteBtn.addEventListener('click', () => {
