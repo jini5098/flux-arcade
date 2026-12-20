@@ -400,11 +400,17 @@
 
   window.FluxArcade.register({
     id: 'neon-breaker',
+    no: '09',
     number: '09',
     title: 'NEON BREAKER',
+    kr: '네온 브레이커',
+    sub: '멀티볼 & 관통 레이저 벽돌깨기',
     subtitle: '멀티볼 & 관통 레이저 벽돌깨기',
     category: 'action',
+    icon: '🧱',
+    badge: 'NEW · ARCADE',
     tags: ['벽돌깨기', '멀티볼', '파워업'],
+    desc: '패들을 움직여 네온 블록을 부수고 ×3 멀티볼, 패들 확장, 관통 레이저 파워업을 잡으세요!',
     description: '패들을 움직여 네온 블록을 부수고 ×3 멀티볼, 패들 확장, 관통 레이저 파워업을 잡으세요!',
     accent: '#ff4ecd',
     bestKey: BEST_KEY,

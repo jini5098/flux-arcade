@@ -583,11 +583,17 @@
 
   window.FluxArcade.register({
     id: 'laser-optics',
+    no: '08',
     number: '08',
     title: 'LASER OPTICS',
+    kr: '레이저 옵틱스',
+    sub: '거울 회전 & 프리즘 빛 반사 퍼즐',
     subtitle: '거울 회전 & 프리즘 빛 반사 퍼즐',
     category: 'puzzle',
+    icon: '🔦',
+    badge: 'NEW · PUZZLE',
     tags: ['빛 반사', '10스테이지', '두뇌 퍼즐'],
+    desc: '피하기 0%! 거울을 탭해 회전하고 프리즘으로 빛을 갈라 모든 네온 크리스탈과 EXIT 포탈을 연결하세요.',
     description: '피하기 0%! 거울을 탭해 회전하고 프리즘으로 빛을 갈라 모든 네온 크리스탈과 EXIT 포탈을 연결하세요.',
     accent: '#00f0ff',
     bestKey: BEST_KEY,
