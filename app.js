@@ -46,6 +46,8 @@
     if (om) { om.textContent = m ? '🔇' : '🔊'; om.classList.toggle('off', m); }
     const hc = document.getElementById('hc-mute');
     if (hc) { hc.textContent = m ? '🔇' : '🔊'; hc.classList.toggle('off', m); }
+    const bm = document.getElementById('bm-mute');
+    if (bm) { bm.textContent = m ? '🔇' : '🔊'; bm.classList.toggle('off', m); }
   }
   if (muteBtn) {
     muteBtn.addEventListener('click', () => {
@@ -200,7 +202,8 @@
     const nb = readKey('flux.best.neon-breaker');
     const om = readKey('flux.best.orb-merge');
     const hc = readKey('flux.best.hex-chain');
-    const scores = [ce.score || 0, gs.score || 0, mb.score || 0, cr.score || 0, pb.score || 0, ra.score || 0, op.score || 0, lo.score || 0, nb.score || 0, om.score || 0, hc.score || 0];
+    const bm = readKey('flux.best.beat-matrix');
+    const scores = [ce.score || 0, gs.score || 0, mb.score || 0, cr.score || 0, pb.score || 0, ra.score || 0, op.score || 0, lo.score || 0, nb.score || 0, om.score || 0, hc.score || 0, bm.score || 0];
     const total = scores.reduce((a, b) => a + Number(b || 0), 0);
     const trophies = [
       { ico: '🎮', name: '첫 발걸음', desc: '아무 게임이나 기록 세우기', ok: total > 0 },
@@ -267,6 +270,7 @@
     'orb-merge': 'puzzle',
     'hex-chain': 'puzzle',
     'pulse-beat': 'rhythm',
+    'beat-matrix': 'rhythm',
   };
   let activeFilter = 'all';
 

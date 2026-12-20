@@ -1,5 +1,5 @@
 /* FLUX ARCADE Service Worker — relative-scope cache so the PWA runs offline. */
-const CACHE = 'flux-arcade-v17';
+const CACHE = 'flux-arcade-v18';
 const ASSETS = [
   './',
   './index.html',
@@ -33,7 +33,9 @@ const ASSETS = [
   './games/orb-merge/orb-merge.css',
   './games/orb-merge/orb-merge.js',
   './games/hex-chain/hex-chain.css',
-  './games/hex-chain/hex-chain.js'
+  './games/hex-chain/hex-chain.js',
+  './games/beat-matrix/beat-matrix.css',
+  './games/beat-matrix/beat-matrix.js'
 ];
 
 self.addEventListener('install', (event) => {
