@@ -1,0 +1,85 @@
+.om-screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 50% 16%, #131b3a 0%, #070814 78%);
+  color: #e9f2ff;
+  user-select: none;
+  overflow: hidden;
+}
+.om-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(0, 229, 255, 0.22);
+  background: rgba(8, 10, 24, 0.88);
+}
+.om-hud-l { display: flex; align-items: center; gap: 8px; }
+.om-btn {
+  padding: 6px 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(0, 229, 255, 0.34);
+  background: rgba(0, 229, 255, 0.1);
+  color: #dffaff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.om-btn:active { transform: scale(0.96); }
+.om-btn.off { opacity: 0.55; }
+.om-stats { display: flex; gap: 11px; align-items: center; font-size: 12px; }
+.om-stat { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; }
+.om-stat small { font-size: 9px; letter-spacing: 0.08em; color: #8da2c0; }
+.om-stat b { font-size: 14px; color: #00e5ff; }
+.om-stat.gold b { color: #ffd166; }
+
+.om-stage-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px 12px;
+}
+#om-canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 16px;
+  border: 1px solid rgba(0, 229, 255, 0.32);
+  box-shadow: 0 0 28px rgba(0, 229, 255, 0.14);
+  touch-action: none;
+}
+
+.om-overlay {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(86%, 320px);
+  padding: 20px 18px;
+  border-radius: 18px;
+  background: rgba(9, 13, 28, 0.94);
+  border: 1px solid rgba(0, 229, 255, 0.45);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  text-align: center;
+  z-index: 4;
+}
+.om-overlay[hidden] { display: none; }
+.om-overlay h3 { margin: 0 0 6px; font-size: 20px; color: #00e5ff; }
+.om-overlay p { margin: 0 0 14px; font-size: 13px; color: #b7c8e0; line-height: 1.5; }
+.om-cta {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 0;
+  background: linear-gradient(135deg, #00e5ff, #38bdf8);
+  color: #07101d;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
