@@ -174,7 +174,7 @@
     const list = $('#game-list');
     if (!list) return;
     list.innerHTML = '';
-    const games = (FA.games || []).slice().sort((a, b) => (a.order || 0) - (b.order || 0));
+    const games = (FA.games || []).slice().sort((a, b) => (a.order || Number(a.no) || 0) - (b.order || Number(b.no) || 0));
     if (!games.length) {
       list.innerHTML = '<p class="gc-desc" style="text-align:center">등록된 게임 모듈이 없어요.</p>';
       return;
