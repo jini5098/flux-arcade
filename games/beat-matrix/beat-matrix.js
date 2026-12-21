@@ -267,7 +267,7 @@
         </div>
       `;
       ov.querySelector('#bm-retry-ov').addEventListener('click', startGame);
-      ov.querySelector('#bm-back-ov').addEventListener('click', () => ctxApi && ctxApi.back());
+      ov.querySelector('#bm-back-ov').addEventListener('click', () => ctxApi && ctxApi.onExit && ctxApi.onExit());
     }
   }
 
@@ -570,7 +570,7 @@
 
     container.querySelector('#bm-back').addEventListener('click', () => {
       if (window.FluxAudio) window.FluxAudio.ui();
-      ctxApi && ctxApi.back();
+      ctxApi && ctxApi.onExit && ctxApi.onExit();
     });
     const muteBtn = container.querySelector('#bm-mute');
     muteBtn.addEventListener('click', () => {

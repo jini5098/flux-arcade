@@ -1,5 +1,5 @@
 /* FLUX ARCADE Service Worker — relative-scope cache so the PWA runs offline. */
-const CACHE = 'flux-arcade-v20';
+const CACHE = 'flux-arcade-v21';
 const ASSETS = [
   './',
   './index.html',
