@@ -169,7 +169,7 @@
       </div>`;
     card.querySelector('[data-play]').addEventListener('click', () => {
       if (window.FluxAudio) { window.FluxAudio.unlock(); window.FluxAudio.install(); }
-      FA.launch(game.id);
+      launchGame(game.id);
     });
     return card;
   }
@@ -217,13 +217,20 @@
       { ico: '👑', name: '퍼펙트 비트', desc: 'PULSE BEAT S랭크 달성', ok: String(pb.bestRank || pb.rank || '').toUpperCase() === 'S' || String(pb.bestRank || pb.rank || '').toUpperCase() === 'SS' },
       { ico: '🏰', name: '미로 설계자', desc: 'ROUTE ARCHITECT WAVE 5+', ok: (ra.maxWave || 0) >= 5 },
       { ico: '🛡️', name: '넥서스 수호자', desc: 'ROUTE ARCHITECT WAVE 10+', ok: (ra.maxWave || 0) >= 10 },
-      { ico: '🏆', name: '올-라운드 에이스', desc: '6개 게임 모두 기록 보유', ok: scores.every((s) => Number(s) > 0) },
+      { ico: '🔮', name: '네온 핀볼러', desc: 'ORBIT PINBALL 1,500점+', ok: (op.score || 0) >= 1500 },
+      { ico: '🔦', name: '빛의 마술사', desc: 'LASER OPTICS 500점+', ok: (lo.score || 0) >= 500 },
+      { ico: '🧱', name: '브릭 크러셔', desc: 'NEON BREAKER 1,000점+', ok: (nb.score || 0) >= 1000 },
+      { ico: '🌀', name: '코어 융합가', desc: 'ORB MERGE 800점+', ok: (om.score || 0) >= 800 },
+      { ico: '⬡', name: '헥스 커넥터', desc: 'HEX CHAIN 1,000점+', ok: (hc.score || 0) >= 1000 },
+      { ico: '🎹', name: '매트릭스 마스터', desc: 'BEAT MATRIX 1,500점+', ok: (bm.score || 0) >= 1500 },
+      { ico: '🏆', name: '올-라운드 에이스', desc: '12개 게임 모두 기록 보유', ok: scores.every((s) => Number(s) > 0) },
     ];
     const unlocked = trophies.filter((t) => t.ok).length;
-    const rank = unlocked >= 10 ? 'FLUX MASTER' : unlocked >= 6 ? 'NEON ACE' : unlocked >= 3 ? 'CHALLENGER' : 'ROOKIE';
+    const rank = unlocked >= 14 ? 'FLUX MASTER' : unlocked >= 9 ? 'NEON ACE' : unlocked >= 4 ? 'CHALLENGER' : 'ROOKIE';
     const bEl = $('#ap-rank-badge'); if (bEl) bEl.textContent = rank;
     const tEl = $('#ap-total-score'); if (tEl) tEl.textContent = fmt(total);
     const nEl = $('#ap-trophy-num'); if (nEl) nEl.textContent = String(unlocked);
+    const ttEl = $('#ap-trophy-total'); if (ttEl) ttEl.textContent = String(trophies.length);
     const box = $('#ap-trophies');
     if (box) {
       box.innerHTML = trophies.map((t) => `
@@ -234,9 +241,31 @@
     }
   }
 
+  function renderRecent() {
+    const bar = $('#recent-bar');
+    const btn = $('#btn-recent-play');
+    if (!bar || !btn) return;
+    let lastId = '';
+    try { lastId = localStorage.getItem('flux.lastPlayed') || ''; } catch (e) {}
+    const game = (FA.games || []).find((g) => g.id === lastId);
+    if (!game) { bar.hidden = true; return; }
+    btn.textContent = `${game.icon || '⚡'} ${game.title} ▶ 이어서 한 판`;
+    btn.onclick = () => {
+      if (window.FluxAudio) { window.FluxAudio.unlock(); window.FluxAudio.install(); }
+      launchGame(game.id);
+    };
+    bar.hidden = false;
+  }
+
+  function launchGame(id) {
+    try { localStorage.setItem('flux.lastPlayed', id); } catch (e) {}
+    FA.launch(id);
+  }
+
   FA.onReturn = function (gameId) {
     paintMute();
     renderProfile();
+    renderRecent();
     const list = $('#game-list');
     if (!list) return;
     const game = FA.games.find((g) => g.id === gameId);
@@ -288,6 +317,7 @@
   document.addEventListener('DOMContentLoaded', () => {
     renderLauncher();
     renderProfile();
+    renderRecent();
     const tBtn = $('#btn-trophy-toggle');
     const drawer = $('#ap-drawer');
     if (tBtn && drawer) {
@@ -312,7 +342,7 @@
         const pick = visible[Math.floor(Math.random() * visible.length)];
         if (window.FluxAudio) { window.FluxAudio.unlock(); window.FluxAudio.install(); }
         toast(`🎲 오늘의 선택: ${pick.title}!`, 1800);
-        FA.launch(pick.id);
+        launchGame(pick.id);
       });
     }
     // PWA shortcut (?play=chrono-echo) launches straight into the game.
@@ -320,7 +350,7 @@
       const params = new URLSearchParams(location.search);
       const play = params.get('play');
       if (play && FA.games.some((g) => g.id === play)) {
-        setTimeout(() => FA.launch(play), 30);
+        setTimeout(() => launchGame(play), 30);
       }
     } catch (e) {}
   });

@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-  <title>FLUX ARCADE · CHRONO ECHO × GRAVITY SLING × MIRROR BLADE × CHAIN REACTOR × PULSE BEAT × ROUTE ARCHITECT</title>
-  <meta name="description" content="FLUX ARCADE — 12초마다 시간 분신 '에코'가 함께 싸우는 CHRONO ECHO, 적 탄막을 중력으로 역전하는 GRAVITY SLING, 스와이프 일섬과 거울 결계 절단의 MIRROR BLADE, 탭 한 번으로 연쇄 폭발을 터뜨리는 원탭 연쇄 폭파 퍼즐 CHAIN REACTOR, Web Audio 신스 BGM과 4레인 노트로 달리는 네온 신스웨이브 리듬 액션 PULSE BEAT. 설치형 PWA 아케이드.">
+  <title>FLUX ARCADE · 12종 네온 PWA 아케이드</title>
+  <meta name="description" content="FLUX ARCADE — 액션·퍼즐·전략·리듬 12종 네온 게임(CHRONO ECHO, GRAVITY SLING, MIRROR BLADE, CHAIN REACTOR, PULSE BEAT, ROUTE ARCHITECT, ORBIT PINBALL, LASER OPTICS, NEON BREAKER, ORB MERGE, HEX CHAIN, BEAT MATRIX)을 즐기는 설치형 PWA 아케이드.">
   <meta name="theme-color" content="#070714">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -57,12 +57,17 @@
             <span class="ap-badge" id="ap-rank-badge">ROOKIE</span>
             <span class="ap-total">TOTAL <b id="ap-total-score">0</b></span>
           </div>
-          <div class="ap-trophy-count">🏆 <b id="ap-trophy-num">0</b> / 12 <span class="ap-chev" aria-hidden="true">▾</span></div>
+          <div class="ap-trophy-count">🏆 <b id="ap-trophy-num">0</b> / <b id="ap-trophy-total">18</b> <span class="ap-chev" aria-hidden="true">▾</span></div>
         </button>
         <div id="ap-drawer" class="ap-drawer" hidden>
           <div id="ap-trophies" class="ap-trophies"></div>
         </div>
       </section>
+
+      <div id="recent-bar" class="recent-bar" hidden>
+        <span class="recent-label">⏱️ 최근 플레이</span>
+        <button id="btn-recent-play" class="btn-recent" type="button"></button>
+      </div>
 
       <div id="launcher-bar" class="launcher-bar" role="toolbar" aria-label="게임 필터 및 랜덤 실행">
         <div class="filter-chips">
@@ -101,6 +106,6 @@
   <script src="games/orb-merge/orb-merge.js?v=14"></script>
   <script src="games/hex-chain/hex-chain.js?v=17"></script>
   <script src="games/beat-matrix/beat-matrix.js?v=18"></script>
-  <script src="app.js?v=18"></script>
+  <script src="app.js?v=19"></script>
 </body>
 </html>

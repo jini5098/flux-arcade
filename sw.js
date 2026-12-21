@@ -1,5 +1,5 @@
 /* FLUX ARCADE Service Worker — relative-scope cache so the PWA runs offline. */
-const CACHE = 'flux-arcade-v18';
+const CACHE = 'flux-arcade-v19';
 const ASSETS = [
   './',
   './index.html',
@@ -74,9 +74,9 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static assets: cache first, then network (and fill cache on the way).
+  // Static assets: cache first (ignoring ?v= query strings), then network (and fill cache on the way).
   event.respondWith(
-    caches.match(req).then((cached) => {
+    caches.match(req, { ignoreSearch: true }).then((cached) => {
       if (cached) return cached;
       return fetch(req).then((res) => {
         if (res && res.status === 200 && res.type === 'basic') {

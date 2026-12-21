@@ -1,7 +1,7 @@
 {
-  "name": "FLUX ARCADE · CHRONO ECHO × GRAVITY SLING × MIRROR BLADE × CHAIN REACTOR × PULSE BEAT × ROUTE ARCHITECT",
+  "name": "FLUX ARCADE · 12종 네온 PWA 아케이드",
   "short_name": "FLUX ARCADE",
-  "description": "시간 분신 협동 액션 CHRONO ECHO, 적 탄막을 중력으로 역전하는 GRAVITY SLING, 스와이프 일섬과 거울 결계 절단의 MIRROR BLADE, 원탭 연쇄 폭파 퍼즐 CHAIN REACTOR, Web Audio 신스 BGM 4레인 리듬 액션 PULSE BEAT, 빈 타일 탭으로 적의 경로를 실시간 BFS로 다시 그리는 실시간 미로 설계 타워디펜스 ROUTE ARCHITECT — 설치형 PWA 아케이드.",
+  "description": "액션·퍼즐·전략·리듬 12종 네온 게임(CHRONO ECHO, GRAVITY SLING, MIRROR BLADE, CHAIN REACTOR, PULSE BEAT, ROUTE ARCHITECT, ORBIT PINBALL, LASER OPTICS, NEON BREAKER, ORB MERGE, HEX CHAIN, BEAT MATRIX)을 오프라인에서도 바로 즐기는 설치형 PWA 아케이드.",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./",
